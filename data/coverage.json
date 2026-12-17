@@ -1,0 +1,147 @@
+{
+  "generated_at": "2026-12-17T21:35:54Z",
+  "method": "Counts come from pages this run fetched. A missing correction is reported, not invented.",
+  "held_by_reason": {
+    "quote_not_on_page": 0,
+    "wrong_entity": 7,
+    "out_of_scope": 4,
+    "party_not_in_quote": 59,
+    "ambiguous_party": 0,
+    "weak_source": 24,
+    "unreadable": 26,
+    "missing_quote": 0,
+    "type_not_established": 0
+  },
+  "brands": {
+    "Nike, Inc.": {
+      "claims": 112,
+      "verified": 25,
+      "held_by_reason": {
+        "party_not_in_quote": 50,
+        "unreadable": 10,
+        "weak_source": 23,
+        "out_of_scope": 4
+      },
+      "deals_found": [
+        "National Football League"
+      ],
+      "tavily_queries_run": 2,
+      "tavily_queries_skipped": 0,
+      "rss_reads": 2,
+      "pages_fetched": 8,
+      "pages_unreadable": 3,
+      "checklist_recall": null,
+      "recall_method": "Nike is not given a recall percentage. The Wikipedia sponsorship list is a seed and a checklist, not a finished dataset. Athlete lines are held as out_of_scope."
+    },
+    "Raley's": {
+      "claims": 26,
+      "verified": 7,
+      "held_by_reason": {
+        "party_not_in_quote": 9,
+        "unreadable": 9,
+        "weak_source": 1
+      },
+      "deals_found": [
+        "Golden 1 Center",
+        "Kingpin Classic",
+        "Sacramento Kings"
+      ],
+      "tavily_queries_run": 2,
+      "tavily_queries_skipped": 0,
+      "rss_reads": 1,
+      "pages_fetched": 8,
+      "pages_unreadable": 2,
+      "expected_checklist": [
+        {
+          "brand": "Raley's",
+          "party": "Sacramento Kings",
+          "deal_type": "official supplier",
+          "note": "Official grocery partner of the Sacramento Kings.",
+          "found": true
+        },
+        {
+          "brand": "Raley's",
+          "party": "Kingpin Classic",
+          "deal_type": "event sponsorship",
+          "note": "Kingpin Classic presented by Raley's.",
+          "found": true
+        }
+      ],
+      "checklist_recall": 1.0,
+      "recall_method": "Verified claims matched to the short expected-deal checklist in config/discovery.json."
+    },
+    "Sierra Nevada Corporation": {
+      "claims": 16,
+      "verified": 2,
+      "held_by_reason": {
+        "wrong_entity": 7,
+        "unreadable": 7
+      },
+      "deals_found": [
+        "Colorado Rockies",
+        "Reno Wheelmen"
+      ],
+      "tavily_queries_run": 2,
+      "tavily_queries_skipped": 0,
+      "rss_reads": 2,
+      "pages_fetched": 7,
+      "pages_unreadable": 6,
+      "expected_checklist": [
+        {
+          "brand": "Sierra Nevada Corporation",
+          "party": "Colorado Rockies",
+          "deal_type": "team sponsorship",
+          "note": "2019 Apollo Night partnership on the corporation's own site.",
+          "found": true
+        },
+        {
+          "brand": "Sierra Nevada Corporation",
+          "party": "Reno Wheelmen",
+          "deal_type": "team sponsorship",
+          "note": "The club's sponsor page names Sierra Nevada Corporation.",
+          "found": true
+        }
+      ],
+      "checklist_recall": 1.0,
+      "recall_method": "Verified claims matched to the short expected-deal checklist in config/discovery.json."
+    }
+  },
+  "corrections": [
+    {
+      "cluster_id": "clu_91474f1444d6362d",
+      "brand": "Nike, Inc.",
+      "other_party": "National Football League",
+      "deal_type": "league sponsorship",
+      "winner_claim_id": "clm_573ccb1424585fe3",
+      "winner_end_date": "2038",
+      "earlier_claim_ids": [
+        "clm_f9d1fff4c55a4cf5"
+      ],
+      "earlier_end_dates": [
+        "2028"
+      ]
+    }
+  ],
+  "edgar": {
+    "fetched": true,
+    "submissions_url": "https://data.sec.gov/submissions/CIK0000320187.json",
+    "filing_url": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000088/nke-20260531.htm",
+    "cik": "0000320187",
+    "kit_deals_named": null
+  },
+  "notes": [],
+  "budget_unspent_usd": 4.952,
+  "depth": {
+    "verified_rows": 34,
+    "share_filled": {
+      "other_party": 1.0,
+      "deal_type": 1.0,
+      "quoted_line": 1.0,
+      "source_url": 1.0,
+      "start_date": 0.088,
+      "end_date": 0.118,
+      "fee": 0.0
+    },
+    "note": "A blank date or a blank fee is unknown, not a failure, when the quote does not state it."
+  }
+}

@@ -1,0 +1,12 @@
+[tavily]
+# Tavily basic search is 1 credit; pay-as-you-go is $0.008/credit (planning rate).
+usd_per_search = 0.008
+
+[openai]
+model = "gpt-4o-mini"
+usd_per_million_input_tokens = 0.15
+usd_per_million_output_tokens = 0.60
+
+[budget]
+tavily_queries_per_brand = 4
+max_usd = 5.0

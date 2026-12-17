@@ -1,0 +1,877 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-17T21:35:54Z",
+  "brand": {
+    "brand_id": "brand_nike",
+    "canonical_name": "Nike",
+    "legal_name": "Nike, Inc.",
+    "aliases": [
+      "Nike, Inc.",
+      "Nike Inc.",
+      "NIKE, Inc.",
+      "Nike"
+    ]
+  },
+  "summary": {
+    "deal_count": 3,
+    "active_deal_count": 2,
+    "counterparty_count": 2,
+    "verified_claim_count": 25,
+    "held_claim_count": 87
+  },
+  "deals": [
+    {
+      "deal_id": "clu_3678dd580c23232c",
+      "counterparty": {
+        "entity_id": "entity_nfl",
+        "canonical_name": "National Football League",
+        "entity_type": "league",
+        "sport": "american football"
+      },
+      "deal_category": "kit or apparel",
+      "relationship_name": "kit or apparel",
+      "current_status": "active",
+      "verification_status": "verified",
+      "confidence": "high",
+      "confidence_reason": "High: official brand or counterparty page on nike.com.",
+      "current_term": {
+        "term_id": "term_clu_3678dd580c23232c_3",
+        "term_sequence": 3,
+        "effective_from": null,
+        "effective_until": null,
+        "term_status": "current",
+        "source_claim_ids": [
+          "clm_0f652da8d6d73216"
+        ]
+      },
+      "terms": [
+        {
+          "term_id": "term_clu_3678dd580c23232c_1",
+          "term_sequence": 1,
+          "effective_from": null,
+          "effective_until": {
+            "value": "2028",
+            "precision": "year"
+          },
+          "term_status": "historical",
+          "source_claim_ids": [
+            "clm_1fce0b7e53ee55d7"
+          ]
+        },
+        {
+          "term_id": "term_clu_3678dd580c23232c_2",
+          "term_sequence": 2,
+          "effective_from": null,
+          "effective_until": {
+            "value": "2038",
+            "precision": "year"
+          },
+          "term_status": "historical",
+          "source_claim_ids": [
+            "clm_b6a73752d4d679ae"
+          ]
+        },
+        {
+          "term_id": "term_clu_3678dd580c23232c_3",
+          "term_sequence": 3,
+          "effective_from": null,
+          "effective_until": null,
+          "term_status": "current",
+          "source_claim_ids": [
+            "clm_0f652da8d6d73216"
+          ]
+        }
+      ],
+      "lifecycle_events": [
+        {
+          "event_id": "evt_clm_0f652da8d6d73216",
+          "event_type": "uncertain",
+          "claim_id": "clm_0f652da8d6d73216",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_1fce0b7e53ee55d7",
+          "event_type": "uncertain",
+          "claim_id": "clm_1fce0b7e53ee55d7",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_23f1c9b0db16a7e9",
+          "event_type": "uncertain",
+          "claim_id": "clm_23f1c9b0db16a7e9",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_5d4162138607104d",
+          "event_type": "uncertain",
+          "claim_id": "clm_5d4162138607104d",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_81ac2cf639f7f441",
+          "event_type": "uncertain",
+          "claim_id": "clm_81ac2cf639f7f441",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_ae6ec0b247da54bb",
+          "event_type": "extension",
+          "claim_id": "clm_ae6ec0b247da54bb",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_b6a73752d4d679ae",
+          "event_type": "uncertain",
+          "claim_id": "clm_b6a73752d4d679ae",
+          "status": "confirmed"
+        }
+      ],
+      "claims": [
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "kit or apparel",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nfl.com/news/nike-nfl-extend-long-standing-partnership-through-2038",
+          "quoted_line": "Building on 12 years of successful collaboration as the exclusive provider of uniforms and sideline, practice and base layer apparel for all 32 NFL teams, Nike is poised elevate its partnership to new heights.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nfl.com.",
+          "status": "verified",
+          "claim_id": "clm_0f652da8d6d73216",
+          "cluster_id": "clu_3678dd580c23232c",
+          "claim_action": "unknown",
+          "resolution": "winner",
+          "resolution_reason": "Two independent domains back this reading, ahead of a single host.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "kit or apparel",
+          "start_date": "",
+          "end_date": "2028",
+          "fee": "",
+          "source_url": "https://www.investopedia.com/news/nike-nfl-extend-partnership-through-2028",
+          "quoted_line": "As part of the arrangement, Nike will continue to supply all 32 NFL teams with uniform and sideline apparel until 2028.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_1fce0b7e53ee55d7",
+          "cluster_id": "clu_3678dd580c23232c",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_0f652da8d6d73216. Official host nfl.com outranks investopedia.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "kit or apparel",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://about.nike.com/en/newsroom/releases/nike-nfl-partnership-extension",
+          "quoted_line": "Building on 12 years of successful collaboration as the exclusive provider of uniforms and sideline, practice and base layer apparel for all 32 NFL teams, Nike is poised to elevate its partnership to new heights.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nike.com.",
+          "status": "verified",
+          "claim_id": "clm_23f1c9b0db16a7e9",
+          "cluster_id": "clu_3678dd580c23232c",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Same party, type, and dates as clm_0f652da8d6d73216. Kept as a second source, not deleted.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "kit or apparel",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://apnews.com/article/nfl-nike-deal-544eef902394e5226a5208f71b7b8920",
+          "quoted_line": "Nike, the world's largest supplier of athletic shoes and apparel, has been the NFL's exclusive provider of uniforms and sideline, practice and base layer apparel for all 32 NFL teams for 12 years.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_5d4162138607104d",
+          "cluster_id": "clu_3678dd580c23232c",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Same party, type, and dates as clm_0f652da8d6d73216. Kept as a second source, not deleted.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "kit or apparel",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.cnbc.com/2024/12/11/nike-renews-its-contract-with-the-nfl-until-2038.html",
+          "quoted_line": "In October, CNBC reported that the NFL was considering other partners for its uniform contract as it prepared for its agreement with Nike to expire after the 2027 season.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_81ac2cf639f7f441",
+          "cluster_id": "clu_3678dd580c23232c",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Same party, type, and dates as clm_0f652da8d6d73216. Kept as a second source, not deleted.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "kit or apparel",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/nfl-extends-uniform-apparel-contract-with-nike",
+          "quoted_line": "NFL extends uniform, apparel contract with Nike - NBC Sports The National Football league and Nike announced an eight-year extension of their agreement for the company to serve as the official supplier of uniforms and apparel on Tuesday.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_ae6ec0b247da54bb",
+          "cluster_id": "clu_3678dd580c23232c",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Same party, type, and dates as clm_0f652da8d6d73216. Kept as a second source, not deleted.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "kit or apparel",
+          "start_date": "",
+          "end_date": "2038",
+          "fee": "",
+          "source_url": "https://www.cnbc.com/2024/12/11/nike-renews-its-contract-with-the-nfl-until-2038.html",
+          "quoted_line": "Under the terms of the deal, Nike will continue to be the exclusive provider of uniforms and sideline, practice and base layer apparel for all 32 NFL teams through 2038.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_b6a73752d4d679ae",
+          "cluster_id": "clu_3678dd580c23232c",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_0f652da8d6d73216. Official host nfl.com outranks cnbc.com. The older claim is kept.",
+          "held_reason": ""
+        }
+      ],
+      "sources": [
+        "https://about.nike.com/en/newsroom/releases/nike-nfl-partnership-extension",
+        "https://apnews.com/article/nfl-nike-deal-544eef902394e5226a5208f71b7b8920",
+        "https://www.cnbc.com/2024/12/11/nike-renews-its-contract-with-the-nfl-until-2038.html",
+        "https://www.investopedia.com/news/nike-nfl-extend-partnership-through-2028",
+        "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/nfl-extends-uniform-apparel-contract-with-nike",
+        "https://www.nfl.com/news/nike-nfl-extend-long-standing-partnership-through-2038"
+      ]
+    },
+    {
+      "deal_id": "clu_41a58cbf120a7cc8",
+      "counterparty": {
+        "entity_id": "entity_nba",
+        "canonical_name": "National Basketball Association",
+        "entity_type": "league",
+        "sport": "basketball"
+      },
+      "deal_category": "kit or apparel",
+      "relationship_name": "kit or apparel",
+      "current_status": "unverified",
+      "verification_status": "held",
+      "confidence": "low",
+      "confidence_reason": "Low: no verified claim in this deal. Held reasons: weak_source.",
+      "current_term": null,
+      "terms": [],
+      "lifecycle_events": [],
+      "claims": [
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Basketball Association",
+          "deal_type": "kit or apparel",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+          "quoted_line": "Nike's 2016 decision to exit the golf equipment business–such as club manufacturing–due to an 8.2% decline sales in one year meant sponsored athletes exclusively wore Nike apparel.[163][164] Nike was the official kit sponsor for the Indian cricket team from 2005 to 2020.[165][166] On February 21, 2013, Nike announced it suspended its contract with South African limbless athlete Oscar Pistorius, due to him being charged with premeditated murder.[167] Nike consolidated its position in basketball in 2015 when it was announced that the company would sign an 8-year deal with the NBA, taking over from the league's previous uniform sponsor, Adidas.",
+          "confidence": "low",
+          "confidence_reason": "Low: held (weak_source). Confidence is not raised above verification.",
+          "status": "held",
+          "claim_id": "clm_3be9948745755ae1",
+          "cluster_id": "clu_41a58cbf120a7cc8",
+          "claim_action": "announced",
+          "resolution": "contested",
+          "resolution_reason": "No verified claim in the cluster. Nothing was promoted.",
+          "held_reason": "weak_source"
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Basketball Association",
+          "deal_type": "kit or apparel",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://en.wikipedia.org/wiki/Nike,_Inc.",
+          "quoted_line": "\"Nike to remain NBA's exclusive uniform, apparel provider on new 12-year contract extension\".",
+          "confidence": "low",
+          "confidence_reason": "Low: held (weak_source). Confidence is not raised above verification.",
+          "status": "held",
+          "claim_id": "clm_f72bf02571a2b97a",
+          "cluster_id": "clu_41a58cbf120a7cc8",
+          "claim_action": "extended",
+          "resolution": "contested",
+          "resolution_reason": "No verified claim in the cluster. Nothing was promoted.",
+          "held_reason": "weak_source"
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nike,_Inc."
+      ]
+    },
+    {
+      "deal_id": "clu_91474f1444d6362d",
+      "counterparty": {
+        "entity_id": "entity_nfl",
+        "canonical_name": "National Football League",
+        "entity_type": "league",
+        "sport": "american football"
+      },
+      "deal_category": "league sponsorship",
+      "relationship_name": "league sponsorship",
+      "current_status": "active",
+      "verification_status": "verified",
+      "confidence": "high",
+      "confidence_reason": "High: official brand or counterparty page on nike.com.",
+      "current_term": {
+        "term_id": "term_clu_91474f1444d6362d_2",
+        "term_sequence": 2,
+        "effective_from": null,
+        "effective_until": {
+          "value": "2038",
+          "precision": "year"
+        },
+        "term_status": "current",
+        "source_claim_ids": [
+          "clm_573ccb1424585fe3"
+        ]
+      },
+      "terms": [
+        {
+          "term_id": "term_clu_91474f1444d6362d_1",
+          "term_sequence": 1,
+          "effective_from": null,
+          "effective_until": {
+            "value": "2028",
+            "precision": "year"
+          },
+          "term_status": "historical",
+          "source_claim_ids": [
+            "clm_f9d1fff4c55a4cf5"
+          ]
+        },
+        {
+          "term_id": "term_clu_91474f1444d6362d_2",
+          "term_sequence": 2,
+          "effective_from": null,
+          "effective_until": {
+            "value": "2038",
+            "precision": "year"
+          },
+          "term_status": "current",
+          "source_claim_ids": [
+            "clm_573ccb1424585fe3"
+          ]
+        },
+        {
+          "term_id": "term_clu_91474f1444d6362d_3",
+          "term_sequence": 3,
+          "effective_from": {
+            "value": "2012",
+            "precision": "year"
+          },
+          "effective_until": null,
+          "term_status": "historical",
+          "source_claim_ids": [
+            "clm_239d390760261caa"
+          ]
+        },
+        {
+          "term_id": "term_clu_91474f1444d6362d_4",
+          "term_sequence": 4,
+          "effective_from": null,
+          "effective_until": null,
+          "term_status": "historical",
+          "source_claim_ids": [
+            "clm_4ad386963a5a4cea"
+          ]
+        }
+      ],
+      "lifecycle_events": [
+        {
+          "event_id": "evt_clm_239d390760261caa",
+          "event_type": "uncertain",
+          "claim_id": "clm_239d390760261caa",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_44491033623b24b1",
+          "event_type": "uncertain",
+          "claim_id": "clm_44491033623b24b1",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_4ad386963a5a4cea",
+          "event_type": "renewal",
+          "claim_id": "clm_4ad386963a5a4cea",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_573ccb1424585fe3",
+          "event_type": "extension",
+          "claim_id": "clm_573ccb1424585fe3",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_6c9e2de402edd7b8",
+          "event_type": "extension",
+          "claim_id": "clm_6c9e2de402edd7b8",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_7339454a7678347a",
+          "event_type": "extension",
+          "claim_id": "clm_7339454a7678347a",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_79fe8f9b202237f9",
+          "event_type": "uncertain",
+          "claim_id": "clm_79fe8f9b202237f9",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_83f63952878ade83",
+          "event_type": "uncertain",
+          "claim_id": "clm_83f63952878ade83",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_aa31e00bced2ea8f",
+          "event_type": "renewal",
+          "claim_id": "clm_aa31e00bced2ea8f",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_b84b4baecf216339",
+          "event_type": "uncertain",
+          "claim_id": "clm_b84b4baecf216339",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_cc8a6a5f2bd79c02",
+          "event_type": "extension",
+          "claim_id": "clm_cc8a6a5f2bd79c02",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_d85267dfae39e8c5",
+          "event_type": "renewal",
+          "claim_id": "clm_d85267dfae39e8c5",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_de2dc1ce51a0cf73",
+          "event_type": "uncertain",
+          "claim_id": "clm_de2dc1ce51a0cf73",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_f6472df66d6f2fc9",
+          "event_type": "new_deal",
+          "claim_id": "clm_f6472df66d6f2fc9",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_f6ec805b2d95c52d",
+          "event_type": "uncertain",
+          "claim_id": "clm_f6ec805b2d95c52d",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_f81673a2ad743cc0",
+          "event_type": "uncertain",
+          "claim_id": "clm_f81673a2ad743cc0",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_f9d1fff4c55a4cf5",
+          "event_type": "extension",
+          "claim_id": "clm_f9d1fff4c55a4cf5",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_fd2953bec3a2ec31",
+          "event_type": "renewal",
+          "claim_id": "clm_fd2953bec3a2ec31",
+          "status": "confirmed"
+        }
+      ],
+      "claims": [
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "2012",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://about.nike.com/en/newsroom/releases/nike-nfl-partnership-extension",
+          "quoted_line": "“Nike has been an invaluable partner since 2012, and we couldn't be more excited to have them onboard for years to come,” says NFL Commissioner Roger Goodell.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nike.com.",
+          "status": "verified",
+          "claim_id": "clm_239d390760261caa",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. The quote explicitly renews or ends the deal. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "2012",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.cnbc.com/2024/12/11/nike-renews-its-contract-with-the-nfl-until-2038.html",
+          "quoted_line": "The company said it will continue to support high school and college football and help bring the sport's \"most compelling narratives to life.\" \"Nike has been an invaluable partner since 2012 and we couldn't be more excited to have them onboard for years to come,\" NFL Commissioner Roger Goodell said in a statement.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_44491033623b24b1",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks cnbc.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nfl.com/news/nike-nfl-extend-long-standing-partnership-through-2038",
+          "quoted_line": "The renewal of this partnership will truly have a lasting impact on the game of football at all levels both here in the United States and around the world.” Nike and the NFL are committed to finding solutions for athletes who are currently playing the game while simultaneously building a safer, better sport for the next generation.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nfl.com.",
+          "status": "verified",
+          "claim_id": "clm_4ad386963a5a4cea",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. The quote gives the more specific date. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "2038",
+          "fee": "",
+          "source_url": "https://www.nfl.com/news/nike-nfl-extend-long-standing-partnership-through-2038",
+          "quoted_line": "Nike, NFL extend long-standing partnership through 2038 | Latest NFL News, Analysis &amp; Updates | NFL.com NIKE, Inc.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nfl.com.",
+          "status": "verified",
+          "claim_id": "clm_573ccb1424585fe3",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "extended",
+          "resolution": "winner",
+          "resolution_reason": "The quote explicitly renews or ends the deal.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.investopedia.com/news/nike-nfl-extend-partnership-through-2028",
+          "quoted_line": "\"Nike has been a long-time and trusted partner of NFL and we're thrilled to extend our relationship with them,\" said Brian Rolapp, the NFL's chief media and business officer.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_6c9e2de402edd7b8",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks investopedia.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://apnews.com/article/nfl-nike-deal-544eef902394e5226a5208f71b7b8920",
+          "quoted_line": "NFL and Nike extend their partnership with a 10-year deal, will focus on growing the sport globally | AP News NFL and Nike extend their partnership with a 10-year deal, will focus on growing the sport globally IRVING, Texas (AP) — The NFL's desire to become a global powerhouse is no secret.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_7339454a7678347a",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks apnews.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "2012",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nfl.com/news/nike-nfl-extend-long-standing-partnership-through-2038",
+          "quoted_line": "“Nike has been an invaluable partner since 2012 and we couldn't be more excited to have them onboard for years to come,” said NFL Commissioner Roger Goodell.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nfl.com.",
+          "status": "verified",
+          "claim_id": "clm_79fe8f9b202237f9",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. The quote explicitly renews or ends the deal. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.cnbc.com/2024/12/11/nike-renews-its-contract-with-the-nfl-until-2038.html",
+          "quoted_line": "\"As we embark on this new chapter, we're committed to co-creating cutting-edge solutions that meet the rapidly changing needs of NFL athletes and fans, while fueling the league's growth and development initiatives.\" As part of the partnership, Nike said it will work to expand football's global reach and use its sports research lab to address lower body injuries and boost footwear safety.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_83f63952878ade83",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks cnbc.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.cnbc.com/2024/12/11/nike-renews-its-contract-with-the-nfl-until-2038.html",
+          "quoted_line": "Nike has renewed its partnership with the National Football League for another 10 years after the league briefly opened the bidding process to competitors and held talks with other companies.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_aa31e00bced2ea8f",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks cnbc.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://about.nike.com/en/newsroom/releases/nike-nfl-partnership-extension",
+          "quoted_line": "Key initiatives of the Nike-NFL partnership: - Global Expansion: Nike and the NFL will work together to grow the game's global reach, increasing participation, developing new talent and expanding the football fan base.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nike.com.",
+          "status": "verified",
+          "claim_id": "clm_b84b4baecf216339",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. The quote gives the more specific date. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/nfl-extends-uniform-apparel-contract-with-nike",
+          "quoted_line": "“Nike has been a long-time and trusted partner of NFL and we're thrilled to extend our relationship with them,” said Brian Rolapp, Chief Media and Business Officer for the NFL.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_cc8a6a5f2bd79c02",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks nbcsports.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.cnbc.com/2024/12/11/nike-renews-its-contract-with-the-nfl-until-2038.html",
+          "quoted_line": "\"This partnership renewal is a testament to the strength and success of our collaboration with the NFL,\" Nike's newly appointed CEO Elliott Hill said in a news release.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_d85267dfae39e8c5",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks cnbc.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://apnews.com/article/nfl-nike-deal-544eef902394e5226a5208f71b7b8920",
+          "quoted_line": "The reality is you want a partner that has tremendous capabilities that Nike has.” Beyond global expansion, player health and safety is another key initiative of the NFL-Nike partnership.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_de2dc1ce51a0cf73",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks apnews.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.investopedia.com/news/nike-nfl-extend-partnership-through-2028",
+          "quoted_line": "(See also: Nike Signs Biggest Shoe Deal in NFL History.) The NFL said it was “thrilled” to prolong its partnership with Nike.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_f6472df66d6f2fc9",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "announced",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks investopedia.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://about.nike.com/en/newsroom/releases/nike-expands-the-opening-elite-football-showcase-to-girls-flag-athletes-in-2027",
+          "quoted_line": "Internationally, Nike supports the NFL Continental Series and has partnered with the International Federation of American Football and three leading federations: Canada, Great Britain and Mexico.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nike.com.",
+          "status": "verified",
+          "claim_id": "clm_f6ec805b2d95c52d",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. The quote gives the more specific date. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nfl.com/news/nike-nfl-extend-long-standing-partnership-through-2038",
+          "quoted_line": "Key Initiatives of the Nike-NFL Partnership: - Global Expansion: Nike and the NFL will work together to grow the game's global reach, increasing participation, developing new talent, and expanding the football fan base.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nfl.com.",
+          "status": "verified",
+          "claim_id": "clm_f81673a2ad743cc0",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "unknown",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. The quote gives the more specific date. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "2028",
+          "fee": "",
+          "source_url": "https://www.investopedia.com/news/nike-nfl-extend-partnership-through-2028",
+          "quoted_line": "Nike, NFL Extend Partnership Through 2028 Nike Inc.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 6 independent registrable domains (apnews.com, cnbc.com, investopedia.com, nbcsports.com, nfl.com, nike.com).",
+          "status": "verified",
+          "claim_id": "clm_f9d1fff4c55a4cf5",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. Official host nfl.com outranks investopedia.com. The older claim is kept.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Nike, Inc.",
+          "other_party": "National Football League",
+          "deal_type": "league sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://about.nike.com/en/newsroom/releases/nike-nfl-partnership-extension",
+          "quoted_line": "The renewal of this partnership will truly have a lasting impact on the game of football at all levels both here in the United States and around the world.” Nike and the NFL are committed to finding solutions for athletes who are currently playing the game while simultaneously building a safer, better sport for the next generation.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nike.com.",
+          "status": "verified",
+          "claim_id": "clm_fd2953bec3a2ec31",
+          "cluster_id": "clu_91474f1444d6362d",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Corrected by clm_573ccb1424585fe3. The quote gives the more specific date. The older claim is kept.",
+          "held_reason": ""
+        }
+      ],
+      "sources": [
+        "https://about.nike.com/en/newsroom/releases/nike-expands-the-opening-elite-football-showcase-to-girls-flag-athletes-in-2027",
+        "https://about.nike.com/en/newsroom/releases/nike-nfl-partnership-extension",
+        "https://apnews.com/article/nfl-nike-deal-544eef902394e5226a5208f71b7b8920",
+        "https://www.cnbc.com/2024/12/11/nike-renews-its-contract-with-the-nfl-until-2038.html",
+        "https://www.investopedia.com/news/nike-nfl-extend-partnership-through-2028",
+        "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/nfl-extends-uniform-apparel-contract-with-nike",
+        "https://www.nfl.com/news/nike-nfl-extend-long-standing-partnership-through-2038"
+      ]
+    }
+  ]
+}

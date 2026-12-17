@@ -1,0 +1,28 @@
+[run]
+max_pages = 36
+lookback_days = 7
+refresh_lookback_days = 1
+crawl4ai_max_pages = 5
+fetch_timeout_seconds = 25
+per_domain_delay_seconds = 0.35
+min_text_chars = 160
+
+[source]
+# Forums, social posts, and encyclopedias are below the bar.
+# Wikipedia is a seed and a checklist. It is not a news article and not an official page.
+weak_domains = [
+  "reddit.com",
+  "twitter.com",
+  "x.com",
+  "facebook.com",
+  "instagram.com",
+  "tiktok.com",
+  "youtube.com",
+  "wikipedia.org",
+  "wikimedia.org",
+  "quora.com",
+  "discord.com",
+  "pinterest.com",
+  "threads.net",
+  "linkedin.com",
+]

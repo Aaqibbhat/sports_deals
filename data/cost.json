@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-12-17T21:35:54Z",
+  "currency": "USD",
+  "prices_source": "config/prices.toml",
+  "note": "USD is estimated from config/prices.toml. It is not an invoice.",
+  "totals": {
+    "rss_reads": 5,
+    "tavily_searches": 6,
+    "tavily_searches_skipped": 0,
+    "pages_fetched": 25,
+    "pages_sent_to_model": 0,
+    "pages_skipped_hash": 28,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_usd": 0.048,
+    "budget_usd": 5.0,
+    "budget_unspent_usd": 4.952
+  },
+  "by_brand": {
+    "Sierra Nevada Corporation": {
+      "rss_reads": 2,
+      "tavily_searches": 2,
+      "tavily_searches_skipped": 0,
+      "pages_fetched": 7,
+      "pages_unreadable": 6,
+      "pages_robots_disallowed": 1,
+      "pages_skipped_hash": 5,
+      "pages_sent_to_model": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0.016
+    },
+    "Raley's": {
+      "rss_reads": 1,
+      "tavily_searches": 2,
+      "tavily_searches_skipped": 0,
+      "pages_fetched": 8,
+      "pages_unreadable": 2,
+      "pages_robots_disallowed": 5,
+      "pages_skipped_hash": 11,
+      "pages_sent_to_model": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0.016
+    },
+    "Nike, Inc.": {
+      "rss_reads": 2,
+      "tavily_searches": 2,
+      "tavily_searches_skipped": 0,
+      "pages_fetched": 8,
+      "pages_unreadable": 3,
+      "pages_robots_disallowed": 5,
+      "pages_skipped_hash": 12,
+      "pages_sent_to_model": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0.016
+    }
+  },
+  "by_step": {
+    "rss": {
+      "reads": 5,
+      "estimated_usd": 0
+    },
+    "tavily": {
+      "searches": 6,
+      "skipped": 0,
+      "estimated_usd": 0.048
+    },
+    "fetch": {
+      "pages": 25,
+      "skipped_hash": 28,
+      "estimated_usd": 0
+    },
+    "extract": {
+      "pages_sent_to_model": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_usd": 0.0
+    }
+  }
+}

@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: sports
+      POSTGRES_PASSWORD: sports
+      POSTGRES_DB: sports_deals
+    ports:
+      - "5432:5432"
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://sports:sports@db:5432/sports_deals
+      SPORTS_DEALS_SECRET: change-me
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db

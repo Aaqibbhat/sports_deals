@@ -1,0 +1,264 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-17T21:35:54Z",
+  "brand": {
+    "brand_id": "brand_snc",
+    "canonical_name": "Sierra Nevada Corporation",
+    "legal_name": "Sierra Nevada Corporation",
+    "aliases": [
+      "Sierra Nevada Corporation",
+      "Sierra Nevada",
+      "SNC"
+    ]
+  },
+  "summary": {
+    "deal_count": 4,
+    "active_deal_count": 2,
+    "counterparty_count": 4,
+    "verified_claim_count": 2,
+    "held_claim_count": 14
+  },
+  "deals": [
+    {
+      "deal_id": "clu_82afae928ff15e94",
+      "counterparty": {
+        "entity_id": "entity_golden1",
+        "canonical_name": "Golden 1 Center",
+        "entity_type": "venue",
+        "sport": "basketball"
+      },
+      "deal_category": "venue sponsorship",
+      "relationship_name": "venue sponsorship",
+      "current_status": "unverified",
+      "verification_status": "held",
+      "confidence": "low",
+      "confidence_reason": "Low: no verified claim in this deal. Held reasons: wrong_entity.",
+      "current_term": null,
+      "terms": [],
+      "lifecycle_events": [],
+      "claims": [
+        {
+          "brand": "Sierra Nevada Corporation",
+          "other_party": "Golden 1 Center",
+          "deal_type": "venue sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.golden1center.com/news/detail/kings-and-sierra-nevada-partner-to-promote-sustainability-in-new-arena",
+          "quoted_line": "“They are a great partner to have as we prepare to open Golden 1 Center and we are proud to offer our visitors a nationally-renowned product crafted in our region.” This partnership will also create a new open air lounge called the “Sierra Nevada Draught House” that will be prominently featured above the arena's grand entrance.",
+          "confidence": "low",
+          "confidence_reason": "Low: held (wrong_entity). Confidence is not raised above verification.",
+          "status": "held",
+          "claim_id": "clm_37576dabd20efb45",
+          "cluster_id": "clu_82afae928ff15e94",
+          "claim_action": "unknown",
+          "resolution": "contested",
+          "resolution_reason": "No verified claim in the cluster. Nothing was promoted.",
+          "held_reason": "wrong_entity"
+        },
+        {
+          "brand": "Sierra Nevada Corporation",
+          "other_party": "Golden 1 Center",
+          "deal_type": "venue sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.golden1center.com/news/detail/kings-and-sierra-nevada-partner-to-promote-sustainability-in-new-arena",
+          "quoted_line": "Kings and Sierra Nevada Partner to Promote Sustainability in New Arena - Golden 1 Center Sacramento, Calif.",
+          "confidence": "low",
+          "confidence_reason": "Low: held (wrong_entity). Confidence is not raised above verification.",
+          "status": "held",
+          "claim_id": "clm_6a64cdf9dda4c9d4",
+          "cluster_id": "clu_82afae928ff15e94",
+          "claim_action": "unknown",
+          "resolution": "contested",
+          "resolution_reason": "No verified claim in the cluster. Nothing was promoted.",
+          "held_reason": "wrong_entity"
+        }
+      ],
+      "sources": [
+        "https://www.golden1center.com/news/detail/kings-and-sierra-nevada-partner-to-promote-sustainability-in-new-arena"
+      ]
+    },
+    {
+      "deal_id": "clu_8d93310fe87308f4",
+      "counterparty": {
+        "entity_id": "entity_rockies",
+        "canonical_name": "Colorado Rockies",
+        "entity_type": "team",
+        "sport": "baseball"
+      },
+      "deal_category": "team sponsorship",
+      "relationship_name": "team sponsorship",
+      "current_status": "active",
+      "verification_status": "verified",
+      "confidence": "high",
+      "confidence_reason": "High: official brand or counterparty page on sncorp.com.",
+      "current_term": {
+        "term_id": "term_clu_8d93310fe87308f4_1",
+        "term_sequence": 1,
+        "effective_from": null,
+        "effective_until": null,
+        "term_status": "current",
+        "source_claim_ids": [
+          "clm_39ac289eeb25811d"
+        ]
+      },
+      "terms": [
+        {
+          "term_id": "term_clu_8d93310fe87308f4_1",
+          "term_sequence": 1,
+          "effective_from": null,
+          "effective_until": null,
+          "term_status": "current",
+          "source_claim_ids": [
+            "clm_39ac289eeb25811d"
+          ]
+        }
+      ],
+      "lifecycle_events": [
+        {
+          "event_id": "evt_clm_39ac289eeb25811d",
+          "event_type": "uncertain",
+          "claim_id": "clm_39ac289eeb25811d",
+          "status": "confirmed"
+        }
+      ],
+      "claims": [
+        {
+          "brand": "Sierra Nevada Corporation",
+          "other_party": "Colorado Rockies",
+          "deal_type": "team sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.sncorp.com/news-archive/former-space-shuttle-commander-throws-out-first-pitch",
+          "quoted_line": "Former Space Shuttle Commander Throws Out First Pitch - SNC Blog SPARKS, Nev., July 16, 2019 – Sierra Nevada Corporation (SNC), the global aerospace and national security leader owned by Chairwoman and President Eren Ozmen and CEO Fatih Ozmen, is teaming up with the Colorado Rockies through the end of baseball season to promote Colorado's aerospace industry and jobs.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on sncorp.com.",
+          "status": "verified",
+          "claim_id": "clm_39ac289eeb25811d",
+          "cluster_id": "clu_8d93310fe87308f4",
+          "claim_action": "unknown",
+          "resolution": "winner",
+          "resolution_reason": "Only verified claim in the cluster.",
+          "held_reason": ""
+        }
+      ],
+      "sources": [
+        "https://www.sncorp.com/news-archive/former-space-shuttle-commander-throws-out-first-pitch"
+      ]
+    },
+    {
+      "deal_id": "clu_d3b5bc8cf6b93004",
+      "counterparty": {
+        "entity_id": "entity_kings",
+        "canonical_name": "Sacramento Kings",
+        "entity_type": "team",
+        "sport": "basketball"
+      },
+      "deal_category": "team sponsorship",
+      "relationship_name": "team sponsorship",
+      "current_status": "unverified",
+      "verification_status": "held",
+      "confidence": "low",
+      "confidence_reason": "Low: no verified claim in this deal. Held reasons: wrong_entity.",
+      "current_term": null,
+      "terms": [],
+      "lifecycle_events": [],
+      "claims": [
+        {
+          "brand": "Sierra Nevada Corporation",
+          "other_party": "Sacramento Kings",
+          "deal_type": "team sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.goodbeerhunting.com/sightlines/2016/8/11/sightlines-sierra-nevada-and-new-belgium-announce-sports-partnerships",
+          "quoted_line": "Sierra Nevada has entered into a 10-year partnership with the Sacramento Kings, at their soon-to-open Golden 1 Stadium.",
+          "confidence": "low",
+          "confidence_reason": "Low: held (wrong_entity). Confidence is not raised above verification.",
+          "status": "held",
+          "claim_id": "clm_fcf842fbf0b056da",
+          "cluster_id": "clu_d3b5bc8cf6b93004",
+          "claim_action": "unknown",
+          "resolution": "contested",
+          "resolution_reason": "No verified claim in the cluster. Nothing was promoted.",
+          "held_reason": "wrong_entity"
+        }
+      ],
+      "sources": [
+        "https://www.goodbeerhunting.com/sightlines/2016/8/11/sightlines-sierra-nevada-and-new-belgium-announce-sports-partnerships"
+      ]
+    },
+    {
+      "deal_id": "clu_e4d504f303c48105",
+      "counterparty": {
+        "entity_id": "entity_wheelmen",
+        "canonical_name": "Reno Wheelmen",
+        "entity_type": "team",
+        "sport": "cycling"
+      },
+      "deal_category": "team sponsorship",
+      "relationship_name": "team sponsorship",
+      "current_status": "active",
+      "verification_status": "verified",
+      "confidence": "high",
+      "confidence_reason": "High: official brand or counterparty page on renowheelmen.org.",
+      "current_term": {
+        "term_id": "term_clu_e4d504f303c48105_1",
+        "term_sequence": 1,
+        "effective_from": null,
+        "effective_until": null,
+        "term_status": "current",
+        "source_claim_ids": [
+          "clm_7fe127d41e5507fa"
+        ]
+      },
+      "terms": [
+        {
+          "term_id": "term_clu_e4d504f303c48105_1",
+          "term_sequence": 1,
+          "effective_from": null,
+          "effective_until": null,
+          "term_status": "current",
+          "source_claim_ids": [
+            "clm_7fe127d41e5507fa"
+          ]
+        }
+      ],
+      "lifecycle_events": [
+        {
+          "event_id": "evt_clm_7fe127d41e5507fa",
+          "event_type": "uncertain",
+          "claim_id": "clm_7fe127d41e5507fa",
+          "status": "confirmed"
+        }
+      ],
+      "claims": [
+        {
+          "brand": "Sierra Nevada Corporation",
+          "other_party": "Reno Wheelmen",
+          "deal_type": "team sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://renowheelmen.org/sponsors-4",
+          "quoted_line": "Club Sponsors &#8211; Reno Wheelmen Club Sponsors Sierra Nevada Corporation 444 Salomon Circle Sparks, NV 89434 Phone: 775-331-0222 Fax: 775-331-0370 Who they are?",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on renowheelmen.org.",
+          "status": "verified",
+          "claim_id": "clm_7fe127d41e5507fa",
+          "cluster_id": "clu_e4d504f303c48105",
+          "claim_action": "unknown",
+          "resolution": "winner",
+          "resolution_reason": "Only verified claim in the cluster.",
+          "held_reason": ""
+        }
+      ],
+      "sources": [
+        "https://renowheelmen.org/sponsors-4"
+      ]
+    }
+  ]
+}

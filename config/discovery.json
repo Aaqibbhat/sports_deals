@@ -1,0 +1,64 @@
+{
+  "seeds": [
+    {"brand": "Nike, Inc.", "url": "https://about.nike.com/en/newsroom/releases/nike-nfl-partnership-extension", "why": "2024 official extension through 2038"},
+    {"brand": "Nike, Inc.", "url": "https://www.nfl.com/news/nike-nfl-extend-long-standing-partnership-through-2038", "why": "2024 league announcement of the same extension"},
+    {"brand": "Nike, Inc.", "url": "https://www.cnbc.com/2024/12/11/nike-renews-its-contract-with-the-nfl-until-2038.html", "why": "2024 news report of the extension"},
+    {"brand": "Nike, Inc.", "url": "https://apnews.com/article/nfl-nike-deal-544eef902394e5226a5208f71b7b8920", "why": "2024 wire story"},
+    {"brand": "Nike, Inc.", "url": "https://money.cnn.com/2018/03/27/news/companies/nike-nfl-gear-contract/index.html", "why": "2018 report that the deal ran through 2028"},
+    {"brand": "Nike, Inc.", "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/nfl-extends-uniform-apparel-contract-with-nike", "why": "2018 report of the extension through the 2028 season"},
+    {"brand": "Nike, Inc.", "url": "https://www.investopedia.com/news/nike-nfl-extend-partnership-through-2028/", "why": "2018 report naming 2028"},
+    {"brand": "Nike, Inc.", "url": "https://en.wikipedia.org/wiki/Nike,_Inc.", "why": "Checklist and seed. Athlete lines are out of scope. Not a finished dataset."},
+    {"brand": "Raley's", "url": "https://www.nba.com/kings/news/kings-raleys-partner-promote-healthy-choices", "why": "2016 official grocery partnership"},
+    {"brand": "Raley's", "url": "https://www.nba.com/kings/news/sacramento-kings-announce-kingpin-classic-in-partnership-with-raleys", "why": "Kingpin Classic presented with Raley's"},
+    {"brand": "Raley's", "url": "https://www.ranchocordovaindependent.com/2026/02/03/562477/sacramento-kings-announce-kingpin-classic-presented-by-raley-s", "why": "Later Kingpin Classic announcement"},
+    {"brand": "Sierra Nevada Corporation", "url": "https://www.sncorp.com/news-archive/former-space-shuttle-commander-throws-out-first-pitch", "why": "Official page naming the corporation and the Colorado Rockies"},
+    {"brand": "Sierra Nevada Corporation", "url": "https://renowheelmen.org/sponsors-4/", "why": "Club sponsor page naming the corporation"},
+    {"brand": "Sierra Nevada Corporation", "url": "https://www.golden1center.com/news/detail/kings-and-sierra-nevada-partner-to-promote-sustainability-in-new-arena/", "why": "Brewery partnership. Must be held as wrong_entity."},
+    {"brand": "Sierra Nevada Corporation", "url": "https://www.goodbeerhunting.com/sightlines/2016/8/11/sightlines-sierra-nevada-and-new-belgium-announce-sports-partnerships", "why": "Brewery sports partnership. Must be held as wrong_entity."}
+  ],
+  "rss": [
+    {"brand": "Nike, Inc.", "query": "Nike NFL uniform partnership"},
+    {"brand": "Nike, Inc.", "query": "Nike sponsorship league"},
+    {"brand": "Raley's", "query": "Raley's Sacramento Kings partnership"},
+    {"brand": "Sierra Nevada Corporation", "query": "\"Sierra Nevada Corporation\" Rockies OR sponsorship"},
+    {"brand": "Sierra Nevada Corporation", "query": "\"Sierra Nevada Brewing\" Kings sponsorship"}
+  ],
+  "tavily": [
+    {"brand": "Nike, Inc.", "query": "Nike NFL uniform partnership extension"},
+    {"brand": "Nike, Inc.", "query": "Nike official supplier league sponsorship"},
+    {"brand": "Raley's", "query": "Raley's Sacramento Kings official partner"},
+    {"brand": "Raley's", "query": "\"The Raley's Companies\" sponsorship"},
+    {"brand": "Sierra Nevada Corporation", "query": "\"Sierra Nevada Corporation\" \"Colorado Rockies\""},
+    {
+      "brand": "Sierra Nevada Corporation",
+      "query": "\"Sierra Nevada Corporation\" sponsor sponsorship",
+      "exclude_domains": ["sierranevada.com"]
+    }
+  ],
+  "checklist": [
+    {
+      "brand": "Raley's",
+      "party": "Sacramento Kings",
+      "deal_type": "official supplier",
+      "note": "Official grocery partner of the Sacramento Kings."
+    },
+    {
+      "brand": "Raley's",
+      "party": "Kingpin Classic",
+      "deal_type": "event sponsorship",
+      "note": "Kingpin Classic presented by Raley's."
+    },
+    {
+      "brand": "Sierra Nevada Corporation",
+      "party": "Colorado Rockies",
+      "deal_type": "team sponsorship",
+      "note": "2019 Apollo Night partnership on the corporation's own site."
+    },
+    {
+      "brand": "Sierra Nevada Corporation",
+      "party": "Reno Wheelmen",
+      "deal_type": "team sponsorship",
+      "note": "The club's sponsor page names Sierra Nevada Corporation."
+    }
+  ]
+}

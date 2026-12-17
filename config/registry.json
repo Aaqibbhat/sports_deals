@@ -1,0 +1,143 @@
+{
+  "brands": [
+    {
+      "brand_id": "brand_nike",
+      "legal_name": "Nike, Inc.",
+      "canonical_name": "Nike",
+      "website": "https://www.nike.com",
+      "tier": "tier_1",
+      "strong_aliases": ["Nike, Inc.", "Nike Inc.", "NIKE, Inc.", "Nike"],
+      "weak_aliases": [],
+      "domains": ["nike.com"],
+      "negative_names": [
+        "Project Nike",
+        "Nike missile",
+        "Nike Ajax",
+        "Nike Hercules"
+      ],
+      "negative_domains": [],
+      "subsidiary_names": ["Converse", "Jordan Brand"]
+    },
+    {
+      "brand_id": "brand_raleys",
+      "legal_name": "Raley's",
+      "canonical_name": "Raley's",
+      "website": "https://www.raleys.com",
+      "tier": "tier_1",
+      "strong_aliases": ["Raley's", "Raleys", "The Raley's Companies"],
+      "weak_aliases": [],
+      "domains": ["raleys.com"],
+      "negative_names": [],
+      "negative_domains": [],
+      "subsidiary_names": ["Bel Air", "Nob Hill Foods"]
+    },
+    {
+      "brand_id": "brand_snc",
+      "legal_name": "Sierra Nevada Corporation",
+      "canonical_name": "Sierra Nevada Corporation",
+      "website": "https://www.sncorp.com",
+      "tier": "tier_1",
+      "strong_aliases": ["Sierra Nevada Corporation"],
+      "weak_aliases": ["Sierra Nevada", "SNC"],
+      "domains": ["sncorp.com"],
+      "negative_names": [
+        "Sierra Nevada Brewing",
+        "Sierra Nevada Brewing Company",
+        "Sierra Nevada Brewery"
+      ],
+      "negative_domains": ["sierranevada.com"],
+      "subsidiary_names": []
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "entity_nfl",
+      "canonical_name": "National Football League",
+      "entity_type": "league",
+      "sport": "american football",
+      "country": "US",
+      "aliases": ["National Football League", "NFL"],
+      "domains": ["nfl.com"]
+    },
+    {
+      "entity_id": "entity_nba",
+      "canonical_name": "National Basketball Association",
+      "entity_type": "league",
+      "sport": "basketball",
+      "country": "US",
+      "aliases": ["National Basketball Association", "NBA"],
+      "domains": ["nba.com"]
+    },
+    {
+      "entity_id": "entity_kings",
+      "canonical_name": "Sacramento Kings",
+      "entity_type": "team",
+      "sport": "basketball",
+      "country": "US",
+      "aliases": ["Sacramento Kings"],
+      "domains": ["nba.com"]
+    },
+    {
+      "entity_id": "entity_rockies",
+      "canonical_name": "Colorado Rockies",
+      "entity_type": "team",
+      "sport": "baseball",
+      "country": "US",
+      "aliases": ["Colorado Rockies"],
+      "domains": ["mlb.com"]
+    },
+    {
+      "entity_id": "entity_wheelmen",
+      "canonical_name": "Reno Wheelmen",
+      "entity_type": "team",
+      "sport": "cycling",
+      "country": "US",
+      "aliases": ["Reno Wheelmen"],
+      "domains": ["renowheelmen.org"]
+    },
+    {
+      "entity_id": "entity_kingpin",
+      "canonical_name": "Kingpin Classic",
+      "entity_type": "event",
+      "sport": "bowling",
+      "country": "US",
+      "aliases": ["Kingpin Classic"],
+      "domains": []
+    },
+    {
+      "entity_id": "entity_golden1",
+      "canonical_name": "Golden 1 Center",
+      "entity_type": "venue",
+      "sport": "basketball",
+      "country": "US",
+      "aliases": ["Golden 1 Center"],
+      "domains": ["golden1center.com"]
+    }
+  ],
+  "relationships": [
+    {
+      "from_id": "brand_nike",
+      "to_name": "Converse",
+      "relationship": "subsidiary_not_implied",
+      "note": "A Converse deal counts for Nike only when the quote names Nike."
+    },
+    {
+      "from_id": "brand_nike",
+      "to_name": "Jordan Brand",
+      "relationship": "subsidiary_not_implied",
+      "note": "A Jordan Brand deal counts for Nike only when the quote names Nike."
+    },
+    {
+      "from_id": "brand_raleys",
+      "to_name": "Bel Air",
+      "relationship": "banner_not_implied",
+      "note": "Bel Air counts only when the quote ties the deal to Raley's."
+    },
+    {
+      "from_id": "brand_raleys",
+      "to_name": "Nob Hill Foods",
+      "relationship": "banner_not_implied",
+      "note": "Nob Hill Foods counts only when the quote ties the deal to Raley's."
+    }
+  ]
+}

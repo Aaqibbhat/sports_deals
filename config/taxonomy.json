@@ -1,0 +1,30 @@
+{
+  "verified_types": [
+    "team sponsorship",
+    "league sponsorship",
+    "event sponsorship",
+    "venue sponsorship",
+    "naming rights",
+    "kit or apparel",
+    "official supplier"
+  ],
+  "mappings": {
+    "team_sponsorship": "team sponsorship",
+    "league_sponsorship": "league sponsorship",
+    "event_sponsorship": "event sponsorship",
+    "venue_sponsorship": "venue sponsorship",
+    "naming_rights": "naming rights",
+    "kit_or_apparel": "kit or apparel",
+    "official_supplier": "official supplier",
+    "kit": "kit or apparel",
+    "apparel": "kit or apparel",
+    "title sponsor": "event sponsorship",
+    "title_sponsor": "event sponsorship"
+  },
+  "held_until_mapped": [
+    "presenting partner",
+    "equipment",
+    "pouring rights",
+    "athlete endorsement"
+  ]
+}

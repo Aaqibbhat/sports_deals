@@ -8,3 +8,21 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Secrets and local state
+.env
+data/snapshots/
+data/raw/
+data/*.db
+data/*.db-*
+.temp/
+
+# Web
+apps/web/node_modules/
+apps/web/.next/
+apps/web/out/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

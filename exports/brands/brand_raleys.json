@@ -1,0 +1,367 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-17T21:35:54Z",
+  "brand": {
+    "brand_id": "brand_raleys",
+    "canonical_name": "Raley's",
+    "legal_name": "Raley's",
+    "aliases": [
+      "Raley's",
+      "Raleys",
+      "The Raley's Companies"
+    ]
+  },
+  "summary": {
+    "deal_count": 4,
+    "active_deal_count": 4,
+    "counterparty_count": 3,
+    "verified_claim_count": 7,
+    "held_claim_count": 19
+  },
+  "deals": [
+    {
+      "deal_id": "clu_389798e42426619b",
+      "counterparty": {
+        "entity_id": "entity_kingpin",
+        "canonical_name": "Kingpin Classic",
+        "entity_type": "event",
+        "sport": "bowling"
+      },
+      "deal_category": "event sponsorship",
+      "relationship_name": "event sponsorship",
+      "current_status": "active",
+      "verification_status": "verified",
+      "confidence": "medium",
+      "confidence_reason": "Medium: single verified source on nba.com (news or non-official). A second independent domain in this deal would raise confidence to high.",
+      "current_term": {
+        "term_id": "term_clu_389798e42426619b_1",
+        "term_sequence": 1,
+        "effective_from": null,
+        "effective_until": null,
+        "term_status": "current",
+        "source_claim_ids": [
+          "clm_b432234e6c355726"
+        ]
+      },
+      "terms": [
+        {
+          "term_id": "term_clu_389798e42426619b_1",
+          "term_sequence": 1,
+          "effective_from": null,
+          "effective_until": null,
+          "term_status": "current",
+          "source_claim_ids": [
+            "clm_b432234e6c355726"
+          ]
+        }
+      ],
+      "lifecycle_events": [
+        {
+          "event_id": "evt_clm_b432234e6c355726",
+          "event_type": "new_deal",
+          "claim_id": "clm_b432234e6c355726",
+          "status": "confirmed"
+        }
+      ],
+      "claims": [
+        {
+          "brand": "Raley's",
+          "other_party": "Kingpin Classic",
+          "deal_type": "event sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nba.com/kings/news/sacramento-kings-announce-kingpin-classic-in-partnership-with-raleys",
+          "quoted_line": "Kings Players and Coaches to Participate in Interactive Event Benefitting the Sacramento Kings Foundation on January 26 Teams of Six and Spectators Can Register Now Today, the Sacramento Kings announced plans to bring back their fan-favorite Kingpin Classic charity bowling event in partnership with Raley's.",
+          "confidence": "medium",
+          "confidence_reason": "Medium: single verified source on nba.com (news or non-official). A second independent domain in this deal would raise confidence to high.",
+          "status": "verified",
+          "claim_id": "clm_b432234e6c355726",
+          "cluster_id": "clu_389798e42426619b",
+          "claim_action": "announced",
+          "resolution": "winner",
+          "resolution_reason": "Only verified claim in the cluster.",
+          "held_reason": ""
+        }
+      ],
+      "sources": [
+        "https://www.nba.com/kings/news/sacramento-kings-announce-kingpin-classic-in-partnership-with-raleys"
+      ]
+    },
+    {
+      "deal_id": "clu_7f8a46a9fe90123c",
+      "counterparty": {
+        "entity_id": "entity_kings",
+        "canonical_name": "Sacramento Kings",
+        "entity_type": "team",
+        "sport": "basketball"
+      },
+      "deal_category": "official supplier",
+      "relationship_name": "official supplier",
+      "current_status": "active",
+      "verification_status": "verified",
+      "confidence": "high",
+      "confidence_reason": "High: official brand or counterparty page on nba.com.",
+      "current_term": {
+        "term_id": "term_clu_7f8a46a9fe90123c_1",
+        "term_sequence": 1,
+        "effective_from": null,
+        "effective_until": null,
+        "term_status": "current",
+        "source_claim_ids": [
+          "clm_58703da7f08f4a22"
+        ]
+      },
+      "terms": [
+        {
+          "term_id": "term_clu_7f8a46a9fe90123c_1",
+          "term_sequence": 1,
+          "effective_from": null,
+          "effective_until": null,
+          "term_status": "current",
+          "source_claim_ids": [
+            "clm_58703da7f08f4a22"
+          ]
+        }
+      ],
+      "lifecycle_events": [
+        {
+          "event_id": "evt_clm_58703da7f08f4a22",
+          "event_type": "uncertain",
+          "claim_id": "clm_58703da7f08f4a22",
+          "status": "confirmed"
+        }
+      ],
+      "claims": [
+        {
+          "brand": "Raley's",
+          "other_party": "Sacramento Kings",
+          "deal_type": "official supplier",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nba.com/kings/news/kings-raleys-partner-promote-healthy-choices",
+          "quoted_line": "As the official Grocery Partner of the Sacramento Kings, Raley's will join the Kings as they move to Golden 1 Center and provide fans with fresh, locally sourced food.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nba.com.",
+          "status": "verified",
+          "claim_id": "clm_58703da7f08f4a22",
+          "cluster_id": "clu_7f8a46a9fe90123c",
+          "claim_action": "unknown",
+          "resolution": "winner",
+          "resolution_reason": "Only verified claim in the cluster.",
+          "held_reason": ""
+        }
+      ],
+      "sources": [
+        "https://www.nba.com/kings/news/kings-raleys-partner-promote-healthy-choices"
+      ]
+    },
+    {
+      "deal_id": "clu_9e780236eb20408b",
+      "counterparty": {
+        "entity_id": "entity_golden1",
+        "canonical_name": "Golden 1 Center",
+        "entity_type": "venue",
+        "sport": "basketball"
+      },
+      "deal_category": "venue sponsorship",
+      "relationship_name": "venue sponsorship",
+      "current_status": "active",
+      "verification_status": "verified",
+      "confidence": "medium",
+      "confidence_reason": "Medium: single verified source on nba.com (news or non-official). A second independent domain in this deal would raise confidence to high.",
+      "current_term": {
+        "term_id": "term_clu_9e780236eb20408b_1",
+        "term_sequence": 1,
+        "effective_from": null,
+        "effective_until": null,
+        "term_status": "current",
+        "source_claim_ids": [
+          "clm_9de63bdbd37af030"
+        ]
+      },
+      "terms": [
+        {
+          "term_id": "term_clu_9e780236eb20408b_1",
+          "term_sequence": 1,
+          "effective_from": null,
+          "effective_until": null,
+          "term_status": "current",
+          "source_claim_ids": [
+            "clm_9de63bdbd37af030"
+          ]
+        }
+      ],
+      "lifecycle_events": [
+        {
+          "event_id": "evt_clm_9de63bdbd37af030",
+          "event_type": "extension",
+          "claim_id": "clm_9de63bdbd37af030",
+          "status": "confirmed"
+        }
+      ],
+      "claims": [
+        {
+          "brand": "Raley's",
+          "other_party": "Golden 1 Center",
+          "deal_type": "venue sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nba.com/kings/news/kings-raleys-partner-promote-healthy-choices",
+          "quoted_line": "“Our partnership will enable Raley's to continue extending our reach outside of our store locations; throughout the region, into more communities, educating and extending food options for everyone, allowing individuals to make the choices right for them and their health.” Beyond the partnership, Michael has joined the Golden 1 Center Food Sourcing Steering Committee, dedicated to helping the Kings identify local producers committed to sustainability and quality, and local philanthropist Julie Teel will work with the Kings Foundation to extend the #DoGood spirit throughout the region.",
+          "confidence": "medium",
+          "confidence_reason": "Medium: single verified source on nba.com (news or non-official). A second independent domain in this deal would raise confidence to high.",
+          "status": "verified",
+          "claim_id": "clm_9de63bdbd37af030",
+          "cluster_id": "clu_9e780236eb20408b",
+          "claim_action": "extended",
+          "resolution": "winner",
+          "resolution_reason": "Only verified claim in the cluster.",
+          "held_reason": ""
+        }
+      ],
+      "sources": [
+        "https://www.nba.com/kings/news/kings-raleys-partner-promote-healthy-choices"
+      ]
+    },
+    {
+      "deal_id": "clu_e21dbbd1ef276293",
+      "counterparty": {
+        "entity_id": "entity_kings",
+        "canonical_name": "Sacramento Kings",
+        "entity_type": "team",
+        "sport": "basketball"
+      },
+      "deal_category": "team sponsorship",
+      "relationship_name": "team sponsorship",
+      "current_status": "active",
+      "verification_status": "verified",
+      "confidence": "high",
+      "confidence_reason": "High: official brand or counterparty page on nba.com.",
+      "current_term": null,
+      "terms": [
+        {
+          "term_id": "term_clu_e21dbbd1ef276293_1",
+          "term_sequence": 1,
+          "effective_from": null,
+          "effective_until": null,
+          "term_status": "historical",
+          "source_claim_ids": [
+            "clm_28170f33b45e3183"
+          ]
+        }
+      ],
+      "lifecycle_events": [
+        {
+          "event_id": "evt_clm_28170f33b45e3183",
+          "event_type": "new_deal",
+          "claim_id": "clm_28170f33b45e3183",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_41037bda26901b7b",
+          "event_type": "renewal",
+          "claim_id": "clm_41037bda26901b7b",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_7dc301b7acf53d1e",
+          "event_type": "renewal",
+          "claim_id": "clm_7dc301b7acf53d1e",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "evt_clm_97f84dda3f792a20",
+          "event_type": "extension",
+          "claim_id": "clm_97f84dda3f792a20",
+          "status": "confirmed"
+        }
+      ],
+      "claims": [
+        {
+          "brand": "Raley's",
+          "other_party": "Sacramento Kings",
+          "deal_type": "team sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nba.com/kings/news/kings-raleys-partner-promote-healthy-choices",
+          "quoted_line": "— Today, the Sacramento Kings announced a new Legacy Partnership with Raley's Family of Fine Stores, a locally operated, major grocery chain best known for high quality products, fresh produce, fine meats and outstanding customer service.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nba.com.",
+          "status": "verified",
+          "claim_id": "clm_28170f33b45e3183",
+          "cluster_id": "clu_e21dbbd1ef276293",
+          "claim_action": "announced",
+          "resolution": "superseded",
+          "resolution_reason": "Same party, type, and dates as clm_41037bda26901b7b. Kept as a second source, not deleted.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Raley's",
+          "other_party": "Sacramento Kings",
+          "deal_type": "team sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nba.com/kings/news/sacramento-kings-and-raleys-announce-partnership-renewal",
+          "quoted_line": "The Sacramento Kings and Raley's today announced a partnership renewal, building on their longstanding relationship and shared commitment to supporting communities throughout Northern California.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nba.com.",
+          "status": "verified",
+          "claim_id": "clm_41037bda26901b7b",
+          "cluster_id": "clu_e21dbbd1ef276293",
+          "claim_action": "extended",
+          "resolution": "winner",
+          "resolution_reason": "Two independent domains back this reading, ahead of a single host.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Raley's",
+          "other_party": "Sacramento Kings",
+          "deal_type": "team sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://local.newsbreak.com/news/5059968427203-sacramento-kings-and-raley-s-announce-partnership-renewal",
+          "quoted_line": "Sacramento Kings and Raley&#x27;s Announce Partnership Renewal - NewsBreak undefined Posts undefined Followers User since undefined NaN Sacramento Kings and Raley's Announce Partnership Renewal By Offical Release, 8 days ago The Sacramento Kings and Raley's today announced a partnership renewal, building on their longstanding relationship and shared commitment to supporting communities throughout Northern California.",
+          "confidence": "high",
+          "confidence_reason": "High: this deal has verified claims on 2 independent registrable domains (nba.com, newsbreak.com).",
+          "status": "verified",
+          "claim_id": "clm_7dc301b7acf53d1e",
+          "cluster_id": "clu_e21dbbd1ef276293",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Same party, type, and dates as clm_41037bda26901b7b. Kept as a second source, not deleted.",
+          "held_reason": ""
+        },
+        {
+          "brand": "Raley's",
+          "other_party": "Sacramento Kings",
+          "deal_type": "team sponsorship",
+          "start_date": "",
+          "end_date": "",
+          "fee": "",
+          "source_url": "https://www.nba.com/kings/news/sacramento-kings-and-raleys-announce-partnership-renewal",
+          "quoted_line": "“Through our continued partnership with Raley's, we're expanding opportunities to support local families, strengthen our communities and create meaningful experiences that extend beyond game day.” \"As two organizations deeply rooted in Northern California, Raley's and the Sacramento Kings share a commitment to caring for the communities we call home,\" said The Raley's Companies Chief Marketing Officer Carol Barsotti.",
+          "confidence": "high",
+          "confidence_reason": "High: official brand or counterparty page on nba.com.",
+          "status": "verified",
+          "claim_id": "clm_97f84dda3f792a20",
+          "cluster_id": "clu_e21dbbd1ef276293",
+          "claim_action": "extended",
+          "resolution": "superseded",
+          "resolution_reason": "Same party, type, and dates as clm_41037bda26901b7b. Kept as a second source, not deleted.",
+          "held_reason": ""
+        }
+      ],
+      "sources": [
+        "https://local.newsbreak.com/news/5059968427203-sacramento-kings-and-raley-s-announce-partnership-renewal",
+        "https://www.nba.com/kings/news/kings-raleys-partner-promote-healthy-choices",
+        "https://www.nba.com/kings/news/sacramento-kings-and-raleys-announce-partnership-renewal"
+      ]
+    }
+  ]
+}

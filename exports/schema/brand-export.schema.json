@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "brand", "summary", "deals"],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "object"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "deals": {
+      "type": "array"
+    }
+  }
+}
