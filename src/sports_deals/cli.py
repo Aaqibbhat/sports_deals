@@ -28,6 +28,11 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="With scheduler, run due jobs once and exit.",
     )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Do not show the fetch progress bar on stderr.",
+    )
     args = parser.parse_args(argv)
     if args.command == "reset-admin":
         from sports_deals.store import reset_admin_login
@@ -62,7 +67,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "scheduler":
         _scheduler(once=args.once)
         return
-    summary = run_pipeline(refresh=args.refresh)
+    summary = run_pipeline(refresh=args.refresh, show_progress=not args.quiet)
     print(
         f"{summary['status']}: {summary['verified']} verified of {summary['claims']} claims. "
         f"Estimated USD {summary['cost']['estimated_usd']}."

@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from sports_deals.gates import tier1_news_host
 from sports_deals.registry import Registry
 from sports_deals.textutil import digest, fold, registrable_domain
+
+_TAVILY_HIGH = 0.75
 
 
 def finalize(claims: list[dict], registry: Registry) -> list[dict]:
@@ -84,17 +87,29 @@ def _confidence(cluster: list[dict]) -> None:
             )
             continue
         host = registrable_domain(claim["source_url"]) or "this host"
+        tavily_score = claim.get("tavily_score")
         if claim.get("source_kind") == "official":
             claim["confidence"] = "high"
             claim["confidence_reason"] = f"High: official brand or counterparty page on {host}."
         elif multi:
             claim["confidence"] = "high"
             claim["confidence_reason"] = shared_high
+        elif tier1_news_host(claim["source_url"]):
+            claim["confidence"] = "high"
+            claim["confidence_reason"] = (
+                f"High: verified report on tier-1 outlet {host} "
+                f"(see policy.toml tier1_news_domains)."
+            )
+        elif tavily_score is not None and float(tavily_score) >= _TAVILY_HIGH:
+            claim["confidence"] = "high"
+            claim["confidence_reason"] = (
+                f"High: Tavily relevance {float(tavily_score):.2f} on {host} for this query."
+            )
         else:
             claim["confidence"] = "medium"
             claim["confidence_reason"] = (
-                f"Medium: single verified source on {host} (news or non-official). "
-                "A second independent domain in this deal would raise confidence to high."
+                f"Medium: single verified source on {host}. "
+                "Tier-1 outlet, second domain, or strong Tavily match would raise to high."
             )
 
 

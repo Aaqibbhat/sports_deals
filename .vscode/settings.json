@@ -1,0 +1,8 @@
+{
+  "yaml.schemas": {
+    "schemas/compose-spec.schema.json": "docker-compose.yml"
+  },
+  "yaml.schemaStore.enable": false,
+  "docker.dockerPath": "/Applications/Docker.app/Contents/Resources/bin/docker",
+  "docker.composeCommand": "/Applications/Docker.app/Contents/Resources/bin/docker compose"
+}

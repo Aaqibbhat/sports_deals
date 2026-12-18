@@ -1,0 +1,98 @@
+# Shared keyword taxonomy for web discovery (RSS/Tavily) and on-page sentence cues.
+
+[groups.sponsorship_partnership]
+description = "General relationship discovery"
+deal_type_hints = ["team sponsorship", "league sponsorship", "event sponsorship"]
+terms = [
+  "sponsor",
+  "sponsorship",
+  "official partner",
+  "official sponsor",
+  "presenting partner",
+  "title partner",
+  "corporate partner",
+  "commercial partnership",
+  "strategic partnership",
+  "partnership",
+  "partnered",
+  "presented by",
+]
+
+[groups.equipment_apparel]
+description = "Kit, apparel, and supplier deals"
+deal_type_hints = ["kit or apparel", "official supplier"]
+terms = [
+  "kit supplier",
+  "technical partner",
+  "apparel partner",
+  "official supplier",
+  "equipment supplier",
+  "official outfitter",
+  "uniform partner",
+  "footwear partner",
+  "uniform",
+  "jersey",
+  "jerseys",
+]
+
+[groups.naming_venue]
+description = "Naming rights and venue deals"
+deal_type_hints = ["naming rights", "venue sponsorship", "event sponsorship"]
+terms = [
+  "naming rights",
+  "stadium partner",
+  "arena naming",
+  "venue sponsor",
+  "official stadium",
+  "named after",
+  "title sponsor",
+]
+
+[groups.lifecycle]
+description = "Relationship changes (discovery cues; claim_action in code is authoritative)"
+deal_type_hints = []
+terms = [
+  "renewed",
+  "extends partnership",
+  "extension",
+  "multi-year agreement",
+  "continues partnership",
+  "terminates",
+  "ends partnership",
+  "replaces",
+  "new deal",
+  "renew",
+  "extended",
+]
+
+[groups.relationship_context]
+description = "Institutional relationship phrasing"
+deal_type_hints = ["team sponsorship", "league sponsorship", "event sponsorship", "venue sponsorship"]
+terms = [
+  "football club partner",
+  "league partner",
+  "official team supplier",
+  "event partner",
+  "tournament sponsor",
+  "official venue partner",
+]
+
+[limits]
+max_generated_queries_per_brand = 4
+max_terms_per_query_build = 1
+prefer_groups = [
+  "sponsorship_partnership",
+  "relationship_context",
+  "equipment_apparel",
+  "lifecycle",
+  "naming_venue",
+]
+
+[brand.brand_nike]
+extra_terms = ["NFL", "uniform", "National Football League"]
+
+[brand.brand_raleys]
+extra_terms = ["Sacramento Kings", "Kingpin Classic", "Golden 1 Center"]
+
+[brand.brand_snc]
+extra_terms = ["Colorado Rockies", "Reno Wheelmen"]

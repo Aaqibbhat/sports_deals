@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-17T21:35:54Z",
+  "generated_at": "2026-12-18T13:38:32Z",
   "brand": {
     "brand_id": "brand_snc",
     "canonical_name": "Sierra Nevada Corporation",
@@ -16,7 +16,7 @@
     "active_deal_count": 2,
     "counterparty_count": 4,
     "verified_claim_count": 2,
-    "held_claim_count": 14
+    "held_claim_count": 7
   },
   "deals": [
     {

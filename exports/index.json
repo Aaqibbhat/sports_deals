@@ -1,20 +1,20 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-17T21:35:54Z",
+  "generated_at": "2026-12-18T13:38:32Z",
   "brands": [
     {
       "brand_id": "brand_nike",
       "legal_name": "Nike, Inc.",
       "path": "brands/brand_nike.json",
-      "deal_count": 3,
-      "verified_claim_count": 25
+      "deal_count": 7,
+      "verified_claim_count": 36
     },
     {
       "brand_id": "brand_raleys",
       "legal_name": "Raley's",
       "path": "brands/brand_raleys.json",
-      "deal_count": 4,
-      "verified_claim_count": 7
+      "deal_count": 6,
+      "verified_claim_count": 9
     },
     {
       "brand_id": "brand_snc",

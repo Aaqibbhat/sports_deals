@@ -23,6 +23,24 @@ from sports_deals.settings import policy
 from sports_deals.textutil import canonicalize_url, content_hash, digest, fold, mentions
 
 
+def tier1_news_host(url: str) -> bool:
+    """Return whether the URL host is a configured tier-1 sports or business outlet."""
+    domain = page_domain(url)
+    tier1 = set(policy()["source"].get("tier1_news_domains") or [])
+    return domain in tier1 or any(domain.endswith("." + item) for item in tier1)
+
+
+def make_claim_id(brand: str, source_url: str, quoted_line: str) -> str:
+    """Stable claim id: same brand, URL, and quote always map to one ledger row."""
+    return _claim_id(
+        {
+            "brand": brand,
+            "source_url": canonicalize_url(source_url),
+            "quoted_line": quoted_line,
+        }
+    )
+
+
 def source_kind(url: str, brand_domains: list[str], counterparty_domains: list[str]) -> str:
     """Source kind."""
     domain = page_domain(url)

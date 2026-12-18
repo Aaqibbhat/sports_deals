@@ -1,4 +1,19 @@
 {
+  "tavily_defaults": {
+    "search_depth": "advanced",
+    "max_results": 8,
+    "include_raw_content": false,
+    "exclude_domains": [
+      "twitter.com",
+      "x.com",
+      "reddit.com",
+      "instagram.com",
+      "facebook.com",
+      "tiktok.com",
+      "pinterest.com",
+      "linkedin.com"
+    ]
+  },
   "seeds": [
     {"brand": "Nike, Inc.", "url": "https://about.nike.com/en/newsroom/releases/nike-nfl-partnership-extension", "why": "2024 official extension through 2038"},
     {"brand": "Nike, Inc.", "url": "https://www.nfl.com/news/nike-nfl-extend-long-standing-partnership-through-2038", "why": "2024 league announcement of the same extension"},

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 
 from sports_deals.facts import (
     claim_action,
@@ -11,22 +10,17 @@ from sports_deals.facts import (
     is_athlete_endorsement,
     map_deal_type,
 )
+from sports_deals.keywords import sentence_has_sponsorship_cue
 from sports_deals.registry import Registry, brand_mention, choose_entity, match_entities
 from sports_deals.textutil import sentences
 
-_CUE = re.compile(
-    r"sponsor\w*|partnership|partnered|\bpartner\b|teaming|naming rights|presented by|"
-    r"endorsement|\buniforms?\b|\bjerseys?\b|official [\w'-]{0,24}partner",
-    re.IGNORECASE,
-)
-
 
 def proposals_from_text(text: str, url: str, registry: Registry, limit: int = 40) -> list[dict]:
-    """Proposals from text."""
+    """Return rule-based claim proposals from sponsorship-cue sentences on the page."""
     found: list[dict] = []
     seen: set[str] = set()
     for sentence in sentences(text):
-        if not _CUE.search(sentence):
+        if not sentence_has_sponsorship_cue(sentence):
             continue
         for brand in registry.brands:
             mention = brand_mention(brand, sentence)
@@ -43,7 +37,7 @@ def proposals_from_text(text: str, url: str, registry: Registry, limit: int = 40
 
 
 def _proposal(sentence: str, url: str, legal_name: str, registry: Registry, mention: str) -> dict:
-    """proposal (internal)."""
+    """Build one rules proposal dict from a single sentence and brand mention result."""
     entities = match_entities(sentence, registry)
     entity = choose_entity(sentence, entities)
     ambiguous = len(entities) > 1 and entity is None
@@ -94,7 +88,7 @@ def llm_proposals(text: str, url: str, registry: Registry, meter: dict) -> list[
 
     indexed = []
     for index, sentence in enumerate(sentences(text)):
-        if _CUE.search(sentence):
+        if sentence_has_sponsorship_cue(sentence):
             indexed.append((index, sentence))
     if not indexed:
         return []

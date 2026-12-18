@@ -1,55 +1,57 @@
 {
-  "generated_at": "2026-12-17T21:35:54Z",
+  "generated_at": "2026-12-18T13:38:32Z",
   "method": "Counts come from pages this run fetched. A missing correction is reported, not invented.",
   "held_by_reason": {
     "quote_not_on_page": 0,
-    "wrong_entity": 7,
-    "out_of_scope": 4,
-    "party_not_in_quote": 59,
-    "ambiguous_party": 0,
+    "wrong_entity": 12,
+    "out_of_scope": 3,
+    "party_not_in_quote": 28,
+    "ambiguous_party": 1,
     "weak_source": 24,
-    "unreadable": 26,
+    "unreadable": 6,
     "missing_quote": 0,
     "type_not_established": 0
   },
   "brands": {
     "Nike, Inc.": {
-      "claims": 112,
-      "verified": 25,
+      "claims": 86,
+      "verified": 36,
       "held_by_reason": {
-        "party_not_in_quote": 50,
-        "unreadable": 10,
-        "weak_source": 23,
-        "out_of_scope": 4
+        "party_not_in_quote": 16,
+        "ambiguous_party": 1,
+        "wrong_entity": 3,
+        "unreadable": 3,
+        "weak_source": 24,
+        "out_of_scope": 3
       },
       "deals_found": [
         "National Football League"
       ],
-      "tavily_queries_run": 2,
+      "tavily_queries_run": 4,
       "tavily_queries_skipped": 0,
-      "rss_reads": 2,
-      "pages_fetched": 8,
-      "pages_unreadable": 3,
+      "rss_reads": 4,
+      "pages_fetched": 20,
+      "pages_unreadable": 2,
       "checklist_recall": null,
       "recall_method": "Nike is not given a recall percentage. The Wikipedia sponsorship list is a seed and a checklist, not a finished dataset. Athlete lines are held as out_of_scope."
     },
     "Raley's": {
       "claims": 26,
-      "verified": 7,
+      "verified": 9,
       "held_by_reason": {
-        "party_not_in_quote": 9,
-        "unreadable": 9,
-        "weak_source": 1
+        "party_not_in_quote": 12,
+        "wrong_entity": 2,
+        "unreadable": 3
       },
       "deals_found": [
         "Golden 1 Center",
         "Kingpin Classic",
         "Sacramento Kings"
       ],
-      "tavily_queries_run": 2,
+      "tavily_queries_run": 4,
       "tavily_queries_skipped": 0,
-      "rss_reads": 1,
-      "pages_fetched": 8,
+      "rss_reads": 4,
+      "pages_fetched": 12,
       "pages_unreadable": 2,
       "expected_checklist": [
         {
@@ -71,21 +73,20 @@
       "recall_method": "Verified claims matched to the short expected-deal checklist in config/discovery.json."
     },
     "Sierra Nevada Corporation": {
-      "claims": 16,
+      "claims": 9,
       "verified": 2,
       "held_by_reason": {
-        "wrong_entity": 7,
-        "unreadable": 7
+        "wrong_entity": 7
       },
       "deals_found": [
         "Colorado Rockies",
         "Reno Wheelmen"
       ],
-      "tavily_queries_run": 2,
+      "tavily_queries_run": 4,
       "tavily_queries_skipped": 0,
-      "rss_reads": 2,
-      "pages_fetched": 7,
-      "pages_unreadable": 6,
+      "rss_reads": 4,
+      "pages_fetched": 4,
+      "pages_unreadable": 0,
       "expected_checklist": [
         {
           "brand": "Sierra Nevada Corporation",
@@ -115,9 +116,11 @@
       "winner_claim_id": "clm_573ccb1424585fe3",
       "winner_end_date": "2038",
       "earlier_claim_ids": [
+        "clm_dc0fb8607ee1e3b1",
         "clm_f9d1fff4c55a4cf5"
       ],
       "earlier_end_dates": [
+        "2028",
         "2028"
       ]
     }
@@ -129,17 +132,20 @@
     "cik": "0000320187",
     "kit_deals_named": null
   },
-  "notes": [],
-  "budget_unspent_usd": 4.952,
+  "notes": [
+    "Search templates after merge: 12 RSS (7 from keywords.toml), 12 Tavily (6 from keywords.toml). Manual entries run first; duplicates by brand+query are dropped.",
+    "Stopped at the page cap (36)."
+  ],
+  "budget_unspent_usd": 4.805864,
   "depth": {
-    "verified_rows": 34,
+    "verified_rows": 47,
     "share_filled": {
       "other_party": 1.0,
       "deal_type": 1.0,
       "quoted_line": 1.0,
       "source_url": 1.0,
-      "start_date": 0.088,
-      "end_date": 0.118,
+      "start_date": 0.106,
+      "end_date": 0.149,
       "fee": 0.0
     },
     "note": "A blank date or a blank fee is unknown, not a failure, when the quote does not state it."

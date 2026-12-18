@@ -1,6 +1,7 @@
 [tavily]
-# Tavily basic search is 1 credit; pay-as-you-go is $0.008/credit (planning rate).
+# Tavily basic search is 1 credit; advanced is 2 credits on most plans.
 usd_per_search = 0.008
+advanced_credit_multiplier = 2
 
 [openai]
 model = "gpt-4o-mini"

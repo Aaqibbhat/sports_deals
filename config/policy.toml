@@ -10,6 +10,20 @@ min_text_chars = 160
 [source]
 # Forums, social posts, and encyclopedias are below the bar.
 # Wikipedia is a seed and a checklist. It is not a news article and not an official page.
+# Major sports, league, and wire hosts: a lone verified article here counts as high confidence.
+tier1_news_domains = [
+  "apnews.com",
+  "cnbc.com",
+  "reuters.com",
+  "nfl.com",
+  "nba.com",
+  "espn.com",
+  "sportsbusinessjournal.com",
+  "sportico.com",
+  "forbes.com",
+  "bbc.com",
+  "bbc.co.uk",
+]
 weak_domains = [
   "reddit.com",
   "twitter.com",

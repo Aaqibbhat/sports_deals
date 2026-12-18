@@ -2,6 +2,8 @@
 
 One command discovers sponsorship claims for three companies, checks every claim against the page it came from, and writes the dataset.
 
+For step-by-step execution (discovery layers, gates, confidence, resolution), see **[approach_doc.md](approach_doc.md)**. That file is kept in sync with `src/sports_deals/`. [DESIGN.md](DESIGN.md) is the short hand-in narrative; `sports_deals_intelligence_end_to_end_plan.md` is the longer product spec.
+
 ## Setup
 
 ```bash
@@ -19,14 +21,25 @@ Copy API keys into `.env` when you have them (`TAVILY_API_KEY`, `OPENAI_API_KEY`
 
 ### Pipeline (CLI)
 
-| Command                          | What it does                                                                                                                                                                  |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `uv run sports-deals`            | Full **backfill**: seeds, RSS, Tavily (if keyed), EDGAR, fetch, gates, SQLite sync, `data/deals.*`, exports, reports.                                                         |
-| `uv run sports-deals --refresh`  | **Incremental**: re-fetch known URLs, last day of RSS, skip unchanged page hashes, **no Tavily** backfill.                                                                    |
-| `uv run sports-deals purge-data` | Delete pipeline output (ledgers, snapshots, hand-in files, exports, deal rows in SQLite). **Keeps `users` and `schedules`.** Stop `serve` first, purge, then restart the API. |
-| `uv run sports-deals reset-admin` | Reset `admin@localhost` to role **admin** and password from `SPORTS_DEALS_ADMIN_PASSWORD` (default `changeme`). |
+| Command                           | What it does                                                                                                                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `uv run sports-deals`             | Full **backfill**: seeds, RSS, Tavily (if keyed), EDGAR, fetch, gates, SQLite sync, `data/deals.*`, exports, reports. Progress bar on stderr in a TTY.                        |
+| `uv run sports-deals --refresh`   | **Incremental**: re-fetch known URLs, last day of RSS, skip unchanged page hashes, **no Tavily** backfill.                                                                    |
+| `uv run sports-deals --quiet`     | Same pipeline with no progress bar.                                                                                                                                           |
+| `uv run sports-deals purge-data`  | Delete pipeline output (ledgers, snapshots, hand-in files, exports, deal rows in SQLite). **Keeps `users` and `schedules`.** Stop `serve` first, purge, then restart the API. |
+| `uv run sports-deals reset-admin` | Reset `admin@localhost` to role **admin** and password from `SPORTS_DEALS_ADMIN_PASSWORD` (default `changeme`).                                                               |
 
 The console reads SQLite. If you delete deal data while `serve` is running, restart the API so it reloads the database connection.
+
+### Docker Compose (optional Postgres + API image)
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) so the `docker` CLI exists. Compose V2 is `docker compose` (no `docker-compose` binary). From the repo root:
+
+```bash
+docker compose up --build
+```
+
+The IDE Docker extension is configured in `.vscode/settings.json` to use Docker Desktop’s CLI path. If you still see `spawn docker-compose ENOENT`, set `docker.composeCommand` to `docker compose` (or the full path from `which docker`) and reload the window.
 
 ### API and scheduler
 
@@ -79,6 +92,8 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/runs/incremental \
 
 List runs: `GET /api/v1/runs`. Cancel: `POST /api/v1/runs/{run_id}/cancel`.
 
+Per-brand Tavily backfill (still subject to gates and page cap): `POST /api/v1/brands/{brand_id}/rediscover` with the same admin token.
+
 ### Tests and lint
 
 ```bash
@@ -88,14 +103,14 @@ uv run ruff check src tests
 
 ## Environment
 
-| Variable                      | Purpose                                                                             |
-| ----------------------------- | ----------------------------------------------------------------------------------- |
-| `TAVILY_API_KEY`              | Historical web search on full backfill only. Without it, those queries are skipped. |
-| `OPENAI_API_KEY`              | Optional claim proposals and judge (gates still verify from the page).              |
-| `SPORTS_DEALS_ADMIN_PASSWORD` | Password for seeded local users.                                                    |
-| `SPORTS_DEALS_SECRET`         | JWT signing for API auth.                                                           |
-| `SPORTS_DEALS_DATA`           | Override directory for `data/` (DB, ledgers, hand-in files).                        |
-| `DATABASE_URL`                | Postgres URL; default is `sqlite:///…/data/sports_deals.db`.                        |
+| Variable                      | Purpose                                                                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `TAVILY_API_KEY`              | Historical web search on full backfill (Tavily SDK, **advanced** depth from `discovery.json` → `tavily_defaults`). Manual + keyword-generated queries merge per brand; without a key, Tavily lanes are skipped. |
+| `OPENAI_API_KEY`              | Optional claim proposals and judge (gates still verify from the page).                                                     |
+| `SPORTS_DEALS_ADMIN_PASSWORD` | Password for seeded local users.                                                                                           |
+| `SPORTS_DEALS_SECRET`         | JWT signing for API auth.                                                                                                  |
+| `SPORTS_DEALS_DATA`           | Override directory for `data/` (DB, ledgers, hand-in files).                                                               |
+| `DATABASE_URL`                | Postgres URL; default is `sqlite:///…/data/sports_deals.db`.                                                               |
 
 ## What is in scope
 
@@ -112,19 +127,40 @@ A row is verified only when all of these are true. Anything else is held, and it
 - Every filled date is in the quote. A fee is filled only when the same sentence states an amount and a currency. Otherwise the fee is blank.
 - The source is an official page of the brand or the counterparty, or a news article. Forums, social posts, and Wikipedia are `weak_source`.
 
-Confidence does not promote a held row. Held rows are `low`. A verified row is `high` when the page is official, or when the same cluster is backed by two different registrable domains. A single news article is `medium`. A second host raises confidence. It does not delete the first claim.
+Confidence does not promote a held row. Held rows are `low`. A verified row is `high` when any of the following apply: official brand or counterparty page; two or more independent registrable domains in the same cluster; a **tier-1** news host listed in `config/policy.toml`; or a strong **Tavily relevance** score (≥ 0.75) from the discovery query that surfaced the URL. Otherwise a single non-official source is `medium`. Extra sources are kept; confidence does not delete claims.
 
 Each claim and deal also carries `confidence_reason`: a short sentence naming the hosts and rule that applied. The console shows the scale and these reasons on Deals and Brand export.
 
 Hold reasons the report counts: `quote_not_on_page`, `wrong_entity`, `out_of_scope`, `party_not_in_quote`, `ambiguous_party`, `weak_source`, `unreadable`, `missing_quote`, and `type_not_established`.
 
+## How discovery finds pages
+
+1. **Seeds** — Curated URLs in `config/discovery.json` (official releases, checklist pages, deliberate negative examples).
+2. **Search** — Manual RSS/Tavily queries in `discovery.json`, then extra queries built from `config/keywords.toml` (groups A–E, checklist parties, brand-specific terms). Manual queries run first; duplicate brand+query strings are dropped.
+3. **EDGAR** — One Nike 10-K URL per run for coverage metadata (not assumed to name kit deals).
+4. **Dedup** — One fetch per canonical URL; claims deduped by stable `claim_id` when appending `data/ledger/claims.jsonl`.
+
+Refresh runs re-fetch known ledger URLs and only query RSS for the last day; they do not call Tavily.
+
 ## Where the numbers are
 
-- `data/deals.csv` and `data/deals.jsonl` are the claim dataset. One row per claim. A later correction is another row.
+- `data/ledger/claims.jsonl` and `data/ledger/sources.jsonl` are append-only ledgers (latest line per id drives exports).
+- `data/deals.csv` and `data/deals.jsonl` are the hand-in claim dataset rebuilt from the ledger. One row per claim. A later correction is another row.
 - `data/coverage.json` is coverage, depth, the Nike 10-K note, and the correction cluster.
 - `data/cost.json` is cost by brand and by step, estimated from `config/prices.toml`.
 - `exports/brands/*.json` and `exports/index.json` are per-brand exports for the console download.
 - `reports/eval.md` is the labelled-set size, precision against `data/eval/gold.jsonl`, and judge agreement when a key is set.
-- `DESIGN.md` is the one-page design note.
+- `approach_doc.md` — full pipeline execution and deterministic vs LLM boundaries.
+- `DESIGN.md` — one-page hand-in design note.
 
 Nike is not given a recall percentage. Raley's and Sierra Nevada Corporation are scored against the short checklist in `config/discovery.json`.
+
+## Configuration
+
+| File                    | Purpose                                                                                                                                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config/registry.json`  | Brands, aliases, domains, counterparties.                                                                                                                                                      |
+| `config/discovery.json` | Seed URLs, manual RSS/Tavily queries, `tavily_defaults` (advanced depth, social excludes), recall checklist.                                                                                   |
+| `config/keywords.toml`  | Shared sponsorship taxonomy (groups A–E): generated RSS/Tavily queries and the same cues for rule + LLM extraction. Manual discovery queries run first; duplicates by brand+query are dropped. |
+| `config/policy.toml`    | Page caps, `weak_domains`, `tier1_news_domains`, politeness and extract limits.                                                                                                               |
+| `config/prices.toml`    | Tavily/OpenAI cost estimates, `tavily_queries_per_brand`, advanced-search credit multiplier.                                                                                                    |

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import threading
 import traceback
 from datetime import UTC, datetime
@@ -70,8 +71,9 @@ def run_pipeline(
     refresh: bool = False,
     brands: list[str] | None = None,
     fail_brand: str | None = None,
+    show_progress: bool | None = None,
 ) -> dict:
-    """Run the hand-in pipeline. A failed brand does not advance its watermark."""
+    """Run discovery, fetch, gates, and publish. Failed brands do not advance watermarks."""
     clear_cancel()
     registry = load_registry()
     selected = set(brands or [brand.legal_name for brand in registry.brands])
@@ -102,6 +104,8 @@ def run_pipeline(
     robots_cache: dict[str, RobotFileParser | None] = {}
     last_hit: dict[str, float] = {}
     seen_final: set[str] = set()
+    existing_ids = {row["claim_id"] for row in latest_by_id(read_jsonl("claims.jsonl"), "claim_id")}
+    progress = show_progress if show_progress is not None else sys.stderr.isatty()
 
     with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
         candidates, discovery = discover(
@@ -110,11 +114,31 @@ def run_pipeline(
                 {"brand": row.get("brand") or "Nike, Inc.", "url": row["url"]} for row in known
             ],
             client=client,
+            registry=registry,
         )
         candidates = [item for item in candidates if item.brand in selected]
         cap = int(policy()["run"]["max_pages"])
         fetched_pages = 0
-        for candidate in candidates:
+        if progress:
+            kind = "refresh" if refresh else "backfill"
+            print(
+                f"Pipeline ({kind}): {len(candidates)} URL(s) queued (page cap {cap}).",
+                file=sys.stderr,
+            )
+        url_iter: object = candidates
+        progress_bar = None
+        if progress:
+            from tqdm import tqdm
+
+            progress_bar = tqdm(
+                candidates,
+                desc="Fetch",
+                unit="url",
+                file=sys.stderr,
+                dynamic_ncols=True,
+            )
+            url_iter = progress_bar
+        for candidate in url_iter:
             if _CANCEL:
                 break
             if fetched_pages >= cap and candidate.lane not in {"seed", "edgar"}:
@@ -135,6 +159,7 @@ def run_pipeline(
                     meter,
                     discovery,
                     rendered,
+                    existing_ids,
                 )
             except Exception as exc:  # pylint: disable=broad-exception-caught
                 errors[candidate.brand] = f"{type(exc).__name__}: {exc}"
@@ -156,9 +181,21 @@ def run_pipeline(
             if source:
                 new_sources.append(source)
             new_claims.extend(claim_batch)
+            if progress_bar is not None:
+                progress_bar.set_postfix_str(
+                    f"{candidate.lane} | {candidate.brand[:20]}",
+                    refresh=True,
+                )
+        if progress_bar is not None:
+            progress_bar.close()
 
-    existing_ids = {row["claim_id"] for row in latest_by_id(read_jsonl("claims.jsonl"), "claim_id")}
-    fresh = [claim for claim in new_claims if claim["claim_id"] not in existing_ids]
+    run_deduped: dict[str, dict] = {}
+    for claim in new_claims:
+        cid = claim["claim_id"]
+        if cid in existing_ids or cid in run_deduped:
+            continue
+        run_deduped[cid] = claim
+    fresh = list(run_deduped.values())
     append_jsonl("claims.jsonl", fresh)
     append_jsonl("sources.jsonl", new_sources)
     claims = latest_by_id(read_jsonl("claims.jsonl"), "claim_id")
@@ -167,6 +204,8 @@ def run_pipeline(
         for claim in claims
         if claim["brand"] in {brand.legal_name for brand in registry.brands}
     ]
+    if progress:
+        print("Clustering, exports, and database sync…", file=sys.stderr)
     finalize(claims, registry)
     write_handin(claims)
     write_brand_exports(claims, registry)
@@ -235,6 +274,7 @@ def _handle_candidate(
     meter,
     discovery: DiscoveryLog,
     rendered: int,
+    existing_ids: set[str],
 ):
     """handle candidate (internal)."""
     url = candidate.url
@@ -325,9 +365,12 @@ def _handle_candidate(
         claim["document_version"] = int((previous or {}).get("document_version") or 1) + (
             1 if previous else 0
         )
-        if claim["claim_id"] in seen:
+        cid = claim["claim_id"]
+        if cid in seen or cid in existing_ids:
             continue
-        seen.add(claim["claim_id"])
+        seen.add(cid)
+        if getattr(candidate, "tavily_score", None) is not None:
+            claim["tavily_score"] = candidate.tavily_score
         claims.append(claim)
     source = _source(
         candidate,
@@ -425,6 +468,7 @@ def _source(
         "http_status": http_status,
         "fetched_at": _now(),
         "publisher": registrable_domain(canonical),
+        "tavily_score": getattr(candidate, "tavily_score", None),
     }
 
 
@@ -440,7 +484,14 @@ def _save_snapshot(content_hash: str, text: str) -> None:
 def _cost(discovery: DiscoveryLog, meter: dict, pages: dict) -> tuple[dict, dict, dict]:
     """cost (internal)."""
     rate = prices()
-    tavily_usd = discovery.tavily_run * float(rate["tavily"]["usd_per_search"])
+    basic = discovery.tavily_run
+    advanced = sum(bucket.get("tavily_advanced", 0) for bucket in discovery.by_brand.values())
+    basic_only = max(0, basic - advanced)
+    mult = float(rate["tavily"].get("advanced_credit_multiplier", 2))
+    tavily_usd = (
+        basic_only * float(rate["tavily"]["usd_per_search"])
+        + advanced * float(rate["tavily"]["usd_per_search"]) * mult
+    )
     token_usd = meter["input_tokens"] / 1_000_000 * float(
         rate["openai"]["usd_per_million_input_tokens"]
     ) + meter["output_tokens"] / 1_000_000 * float(rate["openai"]["usd_per_million_output_tokens"])
