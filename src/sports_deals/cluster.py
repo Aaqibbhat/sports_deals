@@ -12,7 +12,7 @@ _TAVILY_HIGH = 0.75
 
 
 def finalize(claims: list[dict], registry: Registry) -> list[dict]:
-    """Finalize."""
+    """Assign cluster ids, resolve winners, and set confidence on every claim."""
     grouped: dict[str, list[dict]] = defaultdict(list)
     for claim in claims:
         claim["cluster_id"] = _cluster_id(claim)
@@ -24,7 +24,7 @@ def finalize(claims: list[dict], registry: Registry) -> list[dict]:
 
 
 def _cluster_id(claim: dict) -> str:
-    """cluster id (internal)."""
+    """Stable cluster id from brand, party, and deal type; orphans stay per claim."""
     party = fold(claim.get("other_party") or "")
     deal_type = fold(claim.get("deal_type") or "")
     if not party or not deal_type:
@@ -38,7 +38,7 @@ def cluster_confidence(cluster: list[dict]) -> str:
 
 
 def cluster_confidence_detail(cluster: list[dict]) -> tuple[str, str]:
-    """Cluster confidence detail."""
+    """Return deal-level confidence and the reason from the strongest verified claim."""
     verified = [claim for claim in cluster if claim["status"] == "verified"]
     if not verified:
         held = [claim for claim in cluster if claim["status"] != "verified"]
@@ -62,7 +62,7 @@ def cluster_confidence_detail(cluster: list[dict]) -> tuple[str, str]:
 
 
 def _confidence(cluster: list[dict]) -> None:
-    """confidence (internal)."""
+    """Set claim confidence from official hosts, independent domains, tier-1 news, or Tavily score."""
     verified = [claim for claim in cluster if claim["status"] == "verified"]
     domains = sorted(
         {
@@ -114,7 +114,7 @@ def _confidence(cluster: list[dict]) -> None:
 
 
 def _resolve(cluster: list[dict], registry: Registry) -> None:
-    """resolve (internal)."""
+    """Mark one winner, or contested leaders, and keep every other claim as history."""
     verified = [claim for claim in cluster if claim["status"] == "verified"]
     if not verified:
         for claim in cluster:
@@ -184,7 +184,7 @@ def _resolve(cluster: list[dict], registry: Registry) -> None:
 
 
 def _score(claim: dict, verified: list[dict], registry: Registry) -> tuple:
-    """score (internal)."""
+    """Rank a verified claim by official host, dates, specificity, action, and corroboration."""
     official = 1 if _official(claim, registry) else 0
     dated = 1 if claim.get("end_date") or claim.get("start_date") else 0
     explicit = 1 if claim["claim_action"] in {"extended", "ended"} else 0
@@ -201,7 +201,7 @@ def _score(claim: dict, verified: list[dict], registry: Registry) -> tuple:
 
 
 def _winner_reason(winner: dict, other: dict, registry: Registry) -> str:
-    """winner reason (internal)."""
+    """Explain in plain language why the winner outranks another verified claim."""
     if _official(winner, registry) and not _official(other, registry):
         return f"Official host {registrable_domain(winner['source_url'])} outranks {registrable_domain(other['source_url'])}."
     if _specificity(winner) > _specificity(other):
@@ -215,7 +215,7 @@ def _winner_reason(winner: dict, other: dict, registry: Registry) -> str:
 
 
 def _official(claim: dict, registry: Registry) -> bool:
-    """official (internal)."""
+    """Return whether the claim source is an official brand or counterparty host."""
     if claim.get("source_kind") == "official":
         return True
     domain = registrable_domain(claim["source_url"])
@@ -229,7 +229,7 @@ def _official(claim: dict, registry: Registry) -> bool:
 
 
 def _specificity(claim: dict) -> int:
-    """specificity (internal)."""
+    """Score date precision: full dates outrank month or bare year."""
     score = 0
     for value in (claim.get("start_date") or "", claim.get("end_date") or ""):
         score += {10: 3, 7: 2, 4: 1}.get(len(value), 0)
@@ -237,7 +237,7 @@ def _specificity(claim: dict) -> int:
 
 
 def _materially_different(left: dict, right: dict) -> bool:
-    """materially different (internal)."""
+    """Return whether two claims disagree on dates, fee, or deal type."""
     return any(
         (left.get(field) or "") != (right.get(field) or "")
         for field in ("end_date", "start_date", "fee", "deal_type")

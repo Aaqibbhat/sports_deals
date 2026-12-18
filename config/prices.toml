@@ -9,5 +9,6 @@ usd_per_million_input_tokens = 0.15
 usd_per_million_output_tokens = 0.60
 
 [budget]
-tavily_queries_per_brand = 4
+# Runtime Tavily cap is SPORTS_DEALS_TAVILY_QUERIES_PER_BRAND (default 8).
+tavily_queries_per_brand = 8
 max_usd = 5.0

@@ -13,15 +13,16 @@ from sports_deals.cluster import cluster_confidence_detail
 from sports_deals.constants import PUBLIC_COLUMNS, SCHEMA_VERSION
 from sports_deals.registry import Registry
 from sports_deals.settings import data_dir
+from sports_deals.textutil import fold
 
 
 def public_row(claim: dict) -> dict:
-    """Public row."""
+    """Project a claim onto the public hand-in columns."""
     return {column: claim.get(column) or "" for column in PUBLIC_COLUMNS}
 
 
 def write_handin(claims: list[dict]) -> tuple[int, int]:
-    """Write handin."""
+    """Write data/deals.csv and data/deals.jsonl from the latest claim set."""
     rows = [
         public_row(claim)
         for claim in sorted(
@@ -42,7 +43,7 @@ def write_handin(claims: list[dict]) -> tuple[int, int]:
 
 
 def write_brand_exports(claims: list[dict], registry: Registry) -> list[dict]:
-    """Write brand exports."""
+    """Write one schema-validated JSON export per brand, with unique deals."""
     schema_path = _schema_path()
     schema = json.loads(schema_path.read_text())
     generated_at = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
@@ -90,7 +91,7 @@ def write_brand_exports(claims: list[dict], registry: Registry) -> list[dict]:
 
 
 def _export_root():
-    """export root (internal)."""
+    """Return the exports directory, honoring SPORTS_DEALS_DATA when set."""
     import os
 
     from sports_deals.settings import ROOT, data_dir
@@ -101,7 +102,7 @@ def _export_root():
 
 
 def _schema_path():
-    """schema path (internal)."""
+    """Return the brand-export JSON Schema path, writing it if missing."""
     path = _export_root() / "schema" / "brand-export.schema.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
@@ -110,7 +111,7 @@ def _schema_path():
 
 
 def _brand_document(brand, claims: list[dict], generated_at: str) -> dict:
-    """brand document (internal)."""
+    """Build one brand export: unique deals, terms, events, and claim history."""
     clusters: dict[str, list[dict]] = defaultdict(list)
     for claim in claims:
         if claim.get("other_party") and claim.get("deal_type"):
@@ -150,6 +151,7 @@ def _brand_document(brand, claims: list[dict], generated_at: str) -> dict:
                 "sources": sorted({row["source_url"] for row in rows}),
             }
         )
+    deals = _unique_deals(deals)
     counterparties = {deal["counterparty"]["canonical_name"] for deal in deals}
     active = sum(1 for deal in deals if deal["current_status"] == "active")
     return {
@@ -172,8 +174,33 @@ def _brand_document(brand, claims: list[dict], generated_at: str) -> dict:
     }
 
 
+def _unique_deals(deals: list[dict]) -> list[dict]:
+    """Keep one deal per counterparty and category, preferring verified then higher confidence."""
+    rank = {"low": 0, "medium": 1, "high": 2}
+    best: dict[tuple[str, str], dict] = {}
+    order: list[tuple[str, str]] = []
+    for deal in deals:
+        key = (fold(deal["counterparty"]["canonical_name"]), fold(deal["deal_category"]))
+        current = best.get(key)
+        if current is None:
+            best[key] = deal
+            order.append(key)
+            continue
+        challenger = (
+            deal["verification_status"] == "verified",
+            rank.get(deal.get("confidence") or "low", 0),
+        )
+        incumbent = (
+            current["verification_status"] == "verified",
+            rank.get(current.get("confidence") or "low", 0),
+        )
+        if challenger > incumbent:
+            best[key] = deal
+    return [best[key] for key in order]
+
+
 def _terms(cluster_id: str, rows: list[dict]) -> list[dict]:
-    """terms (internal)."""
+    """Build verified contract terms for one deal, collapsing identical date pairs."""
     winner_id = next((row["claim_id"] for row in rows if row["resolution"] == "winner"), "")
     distinct = []
     seen = set()
@@ -202,7 +229,7 @@ def _terms(cluster_id: str, rows: list[dict]) -> list[dict]:
 
 
 def _events(_cluster_id: str, rows: list[dict]) -> list[dict]:
-    """events (internal)."""
+    """Build lifecycle events from verified claims in the cluster."""
     events = []
     for row in sorted(rows, key=lambda item: item["claim_id"]):
         if row["status"] != "verified":
@@ -231,7 +258,7 @@ def _events(_cluster_id: str, rows: list[dict]) -> list[dict]:
 
 
 def _current_status(winner: dict | None) -> str:
-    """current status (internal)."""
+    """Return active, ended, or unverified from the winning claim."""
     if winner is None or winner["status"] != "verified":
         return "unverified"
     if winner["claim_action"] == "ended":
@@ -240,7 +267,7 @@ def _current_status(winner: dict | None) -> str:
 
 
 def _date_obj(value: str) -> dict | None:
-    """date obj (internal)."""
+    """Wrap a date string with day, month, or year precision."""
     if not value:
         return None
     precision = {10: "day", 7: "month", 4: "year"}.get(len(value), "unknown")
@@ -248,7 +275,7 @@ def _date_obj(value: str) -> dict | None:
 
 
 def _schema() -> dict:
-    """schema (internal)."""
+    """Return the built-in JSON Schema for a brand export document."""
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",

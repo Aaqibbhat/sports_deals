@@ -77,7 +77,7 @@ def reports_dir() -> Path:
 
 @lru_cache(maxsize=1)
 def policy() -> dict:
-    """Load config/policy.toml."""
+    """Load and cache config/policy.toml (weak domains, delays, extract limits)."""
     path = config_dir() / "policy.toml"
     with path.open("rb") as handle:
         return tomllib.load(handle)
@@ -85,7 +85,7 @@ def policy() -> dict:
 
 @lru_cache(maxsize=1)
 def prices() -> dict:
-    """Load config/prices.toml."""
+    """Load and cache config/prices.toml (token and Tavily USD estimates)."""
     path = config_dir() / "prices.toml"
     with path.open("rb") as handle:
         return tomllib.load(handle)
@@ -112,3 +112,43 @@ def openai_key() -> str:
 def tavily_key() -> str:
     """Return TAVILY_API_KEY from the environment."""
     return os.environ.get("TAVILY_API_KEY", "").strip()
+
+
+def tavily_queries_per_brand() -> int:
+    """Return the per-brand Tavily search budget.
+
+    Reads SPORTS_DEALS_TAVILY_QUERIES_PER_BRAND. Unset or empty defaults to 8.
+    """
+    raw = os.environ.get("SPORTS_DEALS_TAVILY_QUERIES_PER_BRAND", "").strip()
+    if raw == "":
+        return 8
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError(
+            "SPORTS_DEALS_TAVILY_QUERIES_PER_BRAND must be a non-negative integer."
+        ) from exc
+    if value < 0:
+        raise ValueError("SPORTS_DEALS_TAVILY_QUERIES_PER_BRAND must be a non-negative integer.")
+    return value
+
+
+def max_pages() -> int | None:
+    """Return the fetch page cap from SPORTS_DEALS_MAX_PAGES.
+
+    Unset, empty, 0, or unlimited means no cap. A positive integer is the cap.
+    """
+    raw = os.environ.get("SPORTS_DEALS_MAX_PAGES", "").strip().lower()
+    if raw in {"", "0", "none", "unlimited", "off"}:
+        return None
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError(
+            "SPORTS_DEALS_MAX_PAGES must be a positive integer, 0, or unlimited."
+        ) from exc
+    if value < 0:
+        raise ValueError("SPORTS_DEALS_MAX_PAGES must be a positive integer, 0, or unlimited.")
+    if value == 0:
+        return None
+    return value

@@ -13,7 +13,7 @@ import httpx
 from sports_deals.fetch import USER_AGENT
 from sports_deals.keywords import merge_search_templates
 from sports_deals.registry import Registry, load_registry
-from sports_deals.settings import config_dir, prices, tavily_key
+from sports_deals.settings import config_dir, tavily_key, tavily_queries_per_brand
 from sports_deals.textutil import canonicalize_url
 
 _SOCIAL_EXCLUDES = (
@@ -76,25 +76,57 @@ def _log_template_mix(log: DiscoveryLog, rss: list[dict], tavily: list[dict]) ->
     )
 
 
+def _in_scope(brand: str, selected: set[str] | None) -> bool:
+    """Return whether this legal name belongs on the current run."""
+    return selected is None or brand in selected
+
+
+def _edgar_in_scope(registry: Registry, selected: set[str] | None) -> bool:
+    """Nike's 10-K is fetched only when Nike is part of the run."""
+    for brand in registry.brands:
+        if brand.brand_id == "brand_nike" or brand.legal_name == "Nike, Inc.":
+            return _in_scope(brand.legal_name, selected)
+    return False
+
+
 def discover(
     refresh: bool,
     known_urls: list[dict],
     client: httpx.Client,
     registry: Registry | None = None,
+    brands: list[str] | None = None,
 ) -> tuple[list[Candidate], DiscoveryLog]:
-    """Build URL candidates for backfill or refresh, merging keyword-generated search templates."""
+    """Build URL candidates for backfill or refresh, merging keyword-generated search templates.
+
+    ``brands`` limits seeds, RSS, Tavily, and EDGAR to those legal names. A new-brand
+    backfill uses that filter so the other companies are not searched again.
+    """
     config = load_discovery()
     reg = registry or load_registry()
-    rss_templates = merge_search_templates(config.get("rss") or [], reg, config)
-    search_templates = merge_search_templates(_search_templates(config), reg, config)
+    selected = set(brands) if brands else None
+    rss_templates = [
+        row
+        for row in merge_search_templates(config.get("rss") or [], reg, config)
+        if _in_scope(row.get("brand") or "", selected)
+    ]
+    search_templates = [
+        row
+        for row in merge_search_templates(_search_templates(config), reg, config)
+        if _in_scope(row.get("brand") or "", selected)
+    ]
     log = DiscoveryLog()
     _log_template_mix(log, rss_templates, search_templates)
+    if selected:
+        log.notes.append("Discovery limited to: " + ", ".join(sorted(selected)) + ".")
     candidates: list[Candidate] = []
     if refresh:
         for item in known_urls:
+            brand = item.get("brand") or ""
+            if not brand or not _in_scope(brand, selected):
+                continue
             candidates.append(
                 Candidate(
-                    brand=item.get("brand") or "Nike, Inc.",
+                    brand=brand,
                     url=item["url"],
                     lane="refresh",
                 )
@@ -106,6 +138,8 @@ def discover(
             log.bump(template["brand"], "tavily_skipped")
     else:
         for seed in config["seeds"]:
+            if not _in_scope(seed.get("brand") or "", selected):
+                continue
             candidates.append(
                 Candidate(
                     brand=seed["brand"],
@@ -116,7 +150,10 @@ def discover(
             )
         candidates.extend(_rss(rss_templates, client, log, lookback_days=7))
         candidates.extend(_tavily(search_templates, config, log))
-    candidates.extend(_edgar(client, log))
+    if _edgar_in_scope(reg, selected):
+        candidates.extend(_edgar(client, log))
+    elif selected:
+        log.notes.append("EDGAR skipped because Nike is not in this run.")
     return _dedupe(candidates), log
 
 
@@ -177,7 +214,7 @@ def _tavily(templates: list[dict], config: dict, log: DiscoveryLog) -> list[Cand
     """Historical web search via the Tavily SDK (advanced depth, richer ranking)."""
     key = tavily_key()
     defaults = _tavily_defaults(config)
-    per_brand = int(prices()["budget"]["tavily_queries_per_brand"])
+    per_brand = tavily_queries_per_brand()
     used: dict[str, int] = {}
     found: list[Candidate] = []
     if not key:

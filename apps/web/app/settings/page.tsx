@@ -2,6 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { api, currentUser, type User } from "@/lib/api";
+import {
+  BrandFields,
+  EMPTY_BRAND,
+  draftFromRecord,
+  payloadFromDraft,
+  type BrandDraft,
+  type BrandRecord,
+} from "@/components/BrandFields";
 
 type Account = User & { user_id: string };
 type Person = Account;
@@ -27,6 +35,11 @@ const ZONES = [
   "Asia/Kolkata",
 ];
 
+type ListedBrand = {
+  brand_id: string;
+  legal_name: string;
+};
+
 export default function SettingsPage() {
   const [items, setItems] = useState<Schedule[]>([]);
   const [drafts, setDrafts] = useState<
@@ -42,6 +55,14 @@ export default function SettingsPage() {
   const [newEmail, setNewEmail] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newRole, setNewRole] = useState("admin");
+  const [brandDraft, setBrandDraft] = useState(EMPTY_BRAND);
+  const [brandMessage, setBrandMessage] = useState("");
+  const [brandSaving, setBrandSaving] = useState(false);
+  const [listedBrands, setListedBrands] = useState<ListedBrand[]>([]);
+  const [editId, setEditId] = useState("");
+  const [editDraft, setEditDraft] = useState<BrandDraft>(EMPTY_BRAND);
+  const [editMessage, setEditMessage] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
 
   function load() {
     api<{ items: Schedule[] }>("/api/v1/schedules")
@@ -70,12 +91,36 @@ export default function SettingsPage() {
       .catch((exc: Error) => setPeopleMessage(exc.message));
   }
 
+  function loadBrands() {
+    api<{ items: ListedBrand[] }>("/api/v1/brands")
+      .then((body) => setListedBrands(body.items))
+      .catch((exc: Error) => setEditMessage(exc.message));
+  }
+
+  function loadEdit(brandId: string) {
+    if (!brandId) {
+      setEditDraft(EMPTY_BRAND);
+      return;
+    }
+    api<BrandRecord>(`/api/v1/brands/${brandId}/metadata`)
+      .then((record) => setEditDraft(draftFromRecord(record)))
+      .catch((exc: Error) => setEditMessage(exc.message));
+  }
+
   useEffect(() => {
     const user = currentUser();
     const nextRole = user?.role || "";
     setRole(nextRole);
     load();
-    if (nextRole === "admin") loadPeople();
+    if (nextRole === "admin") {
+      loadPeople();
+      loadBrands();
+      const requested = new URLSearchParams(window.location.search).get("edit");
+      if (requested) {
+        setEditId(requested);
+        loadEdit(requested);
+      }
+    }
   }, []);
 
   function addUser() {
@@ -114,6 +159,75 @@ export default function SettingsPage() {
         loadPeople();
       })
       .catch((exc: Error) => setPeopleMessage(exc.message));
+  }
+
+  function setBrandField(field: keyof BrandDraft, value: string) {
+    setBrandDraft((current) => ({ ...current, [field]: value }));
+  }
+
+  function setEditField(field: keyof BrandDraft, value: string) {
+    setEditDraft((current) => ({ ...current, [field]: value }));
+  }
+
+  function addBrand() {
+    setBrandMessage("");
+    setBrandSaving(true);
+    api<{
+      legal_name: string;
+      brand_id: string;
+      run: { status: string; message?: string };
+    }>("/api/v1/brands", {
+      method: "POST",
+      body: JSON.stringify(payloadFromDraft(brandDraft)),
+    })
+      .then((body) => {
+        setBrandDraft(EMPTY_BRAND);
+        if (body.run.status === "busy") {
+          setBrandMessage(
+            body.run.message ||
+              `${body.legal_name} was saved. Rediscover it after the current run finishes.`,
+          );
+          return;
+        }
+        setBrandMessage(
+          `${body.legal_name} was added. A sports-deals backfill for that brand is running.`,
+        );
+      })
+      .catch((exc: Error) => setBrandMessage(exc.message))
+      .finally(() => {
+        setBrandSaving(false);
+        loadBrands();
+      });
+  }
+
+  function saveBrand() {
+    if (!editId) return;
+    setEditMessage("");
+    setEditSaving(true);
+    api<{
+      legal_name: string;
+      brand_id: string;
+      run: { status: string; message?: string };
+    }>(`/api/v1/brands/${editId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payloadFromDraft(editDraft)),
+    })
+      .then((body) => {
+        loadBrands();
+        loadEdit(body.brand_id);
+        if (body.run.status === "busy") {
+          setEditMessage(
+            body.run.message ||
+              `${body.legal_name} was saved. Rediscover it after the current run finishes.`,
+          );
+          return;
+        }
+        setEditMessage(
+          `${body.legal_name} was updated. A sports-deals backfill for that brand is running.`,
+        );
+      })
+      .catch((exc: Error) => setEditMessage(exc.message))
+      .finally(() => setEditSaving(false));
   }
 
   function save(item: Schedule, paused = Boolean(item.paused)) {
@@ -340,6 +454,88 @@ export default function SettingsPage() {
           })}
         </div>
       </details>
+      {role === "admin" && (
+        <details className="bg-white border rounded">
+          <summary className="cursor-pointer px-4 py-3 text-lg font-semibold">
+            Add a brand
+          </summary>
+          <div className="px-4 pb-4 flex flex-col gap-3">
+            <p className="text-sm text-ink/70">
+              Saves the same identity, discovery, and keyword metadata the other
+              brands use, then starts <code>sports-deals</code> for that brand
+              so the ledger, exports, and console fill in.
+            </p>
+            {brandMessage && <p className="text-sm">{brandMessage}</p>}
+            <BrandFields draft={brandDraft} setField={setBrandField} />
+            <button
+              className="bg-pine text-white rounded px-3 py-2 self-start disabled:opacity-40"
+              disabled={
+                brandSaving ||
+                !brandDraft.legal_name.trim() ||
+                !brandDraft.website.trim()
+              }
+              onClick={addBrand}
+            >
+              {brandSaving ? "Adding brand…" : "Add brand and run"}
+            </button>
+          </div>
+        </details>
+      )}
+      {role === "admin" && (
+        <details className="bg-white border rounded" open={Boolean(editId)}>
+          <summary className="cursor-pointer px-4 py-3 text-lg font-semibold">
+            Edit a brand
+          </summary>
+          <div className="px-4 pb-4 flex flex-col gap-3">
+            <p className="text-sm text-ink/70">
+              Updates the same identity, discovery, and keyword metadata, keeps
+              the brand id, rewrites stored claims if the legal name changes,
+              then starts <code>sports-deals</code> for that brand.
+            </p>
+            {editMessage && <p className="text-sm">{editMessage}</p>}
+            <label className="text-sm flex flex-col gap-1">
+              Brand
+              <select
+                className="border rounded px-3 py-2 bg-white"
+                value={editId}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setEditId(next);
+                  setEditMessage("");
+                  loadEdit(next);
+                }}
+              >
+                <option value="">Select a brand</option>
+                {listedBrands.map((brand) => (
+                  <option key={brand.brand_id} value={brand.brand_id}>
+                    {brand.legal_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {editId && (
+              <>
+                <BrandFields
+                  draft={editDraft}
+                  setField={setEditField}
+                  lockBrandId
+                />
+                <button
+                  className="bg-pine text-white rounded px-3 py-2 self-start disabled:opacity-40"
+                  disabled={
+                    editSaving ||
+                    !editDraft.legal_name.trim() ||
+                    !editDraft.website.trim()
+                  }
+                  onClick={saveBrand}
+                >
+                  {editSaving ? "Saving brand…" : "Save brand and run"}
+                </button>
+              </>
+            )}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

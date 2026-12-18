@@ -2,12 +2,6 @@
 
 from __future__ import annotations
 
-BRAND_VALUES = (
-    "Nike, Inc.",
-    "Raley's",
-    "Sierra Nevada Corporation",
-)
-
 DEAL_TYPES = (
     "team sponsorship",
     "league sponsorship",

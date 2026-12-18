@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 
 from sports_deals.constants import HOLD_REASONS, RUBRIC_VERSION
 from sports_deals.discover import load_discovery
+from sports_deals.registry import load_registry
 from sports_deals.settings import data_dir, prices, reports_dir
 from sports_deals.textutil import fold, mentions
 
@@ -18,7 +19,7 @@ _LEGACY_DISCOVERY_KEYS = {
 
 
 def _discovery_count(run: dict, brand: str, key: str) -> int:
-    """discovery count (internal)."""
+    """Read a per-brand discovery counter, accepting legacy Brave field names."""
     bucket = run["discovery"]["by_brand"].get(brand, {})
     if key in bucket:
         return bucket[key]
@@ -29,7 +30,7 @@ def _discovery_count(run: dict, brand: str, key: str) -> int:
 
 
 def write_reports(claims: list[dict], run: dict) -> None:
-    """Write reports."""
+    """Write coverage.json, cost.json, and reports/eval.md for this run."""
     coverage = build_coverage(claims, run)
     cost = build_cost(run)
     (data_dir() / "coverage.json").write_text(json.dumps(coverage, indent=2) + "\n")
@@ -38,11 +39,12 @@ def write_reports(claims: list[dict], run: dict) -> None:
 
 
 def build_coverage(claims: list[dict], run: dict) -> dict:
-    """Build coverage."""
+    """Build the coverage report: checklist recall, holds, Tavily/RSS counts, EDGAR."""
     checklist = load_discovery()["checklist"]
     held = Counter(claim["held_reason"] for claim in claims if claim["status"] == "held")
     brands = {}
-    for legal in ("Nike, Inc.", "Raley's", "Sierra Nevada Corporation"):
+    for brand in load_registry().brands:
+        legal = brand.legal_name
         rows = [claim for claim in claims if claim["brand"] == legal]
         verified = [claim for claim in rows if claim["status"] == "verified"]
         expected = [item for item in checklist if item["brand"] == legal]
@@ -79,10 +81,15 @@ def build_coverage(claims: list[dict], run: dict) -> dict:
             )
         else:
             entry["checklist_recall"] = None
-            entry["recall_method"] = (
-                "Nike is not given a recall percentage. The Wikipedia sponsorship list is a seed and a checklist, "
-                "not a finished dataset. Athlete lines are held as out_of_scope."
-            )
+            if legal == "Nike, Inc.":
+                entry["recall_method"] = (
+                    "Nike is not given a recall percentage. The Wikipedia sponsorship list is a seed and a checklist, "
+                    "not a finished dataset. Athlete lines are held as out_of_scope."
+                )
+            else:
+                entry["recall_method"] = (
+                    "No expected-deal checklist is configured for this brand, so recall is not scored."
+                )
         brands[legal] = entry
     corrections = _corrections(claims)
     return {
@@ -99,7 +106,7 @@ def build_coverage(claims: list[dict], run: dict) -> dict:
 
 
 def depth(claims: list[dict]) -> dict:
-    """Depth."""
+    """Share of verified rows that fill party, type, quote, URL, dates, and fee."""
     verified = [claim for claim in claims if claim["status"] == "verified"]
     fields = [
         "other_party",
@@ -122,7 +129,7 @@ def depth(claims: list[dict]) -> dict:
 
 
 def build_cost(run: dict) -> dict:
-    """Build cost."""
+    """Return the cost payload already estimated by the pipeline run."""
     return {
         "generated_at": _now(),
         "currency": "USD",
@@ -135,7 +142,7 @@ def build_cost(run: dict) -> dict:
 
 
 def build_eval(claims: list[dict], coverage: dict, cost: dict) -> str:
-    """Build eval."""
+    """Render the evaluation markdown, including gold precision when labels exist."""
     gold_path = data_dir() / "eval" / "gold.jsonl"
     labelled = _read_gold(gold_path)
     held = coverage["held_by_reason"]
@@ -177,8 +184,8 @@ def build_eval(claims: list[dict], coverage: dict, cost: dict) -> str:
             "## Coverage method",
             "",
             (
-                "Raley's and Sierra Nevada Corporation are scored against the short "
-                "checklist in `config/discovery.json`. Nike has no recall percentage. "
+                "Brands with a checklist in `config/discovery.json` are scored against it. "
+                "Nike has no recall percentage. Brands without a checklist are not scored. "
                 "Tavily queries, skipped queries, pages, and unspent budget are in "
                 "`data/coverage.json`."
             ),
@@ -199,7 +206,7 @@ def build_eval(claims: list[dict], coverage: dict, cost: dict) -> str:
 
 
 def _accuracy(claims: list[dict], labelled: dict[str, dict]) -> dict:
-    """accuracy (internal)."""
+    """Compare verified claims to the human gold file without inventing a score."""
     if not labelled:
         return {"precision": None, "labelled_verified": 0, "fields": {}}
     fields = [
@@ -237,7 +244,7 @@ def _accuracy(claims: list[dict], labelled: dict[str, dict]) -> dict:
 
 
 def run_judge(claims: list[dict], labelled: dict[str, dict]) -> dict:
-    """Run judge."""
+    """Optional model judge against gold labels. Does not verify claims."""
     from sports_deals.settings import openai_key
 
     if not labelled:
@@ -315,7 +322,7 @@ def run_judge(claims: list[dict], labelled: dict[str, dict]) -> dict:
 
 
 def _corrections(claims: list[dict]) -> list[dict]:
-    """corrections (internal)."""
+    """Find clusters where a later verified claim corrects an earlier end date."""
     clusters: dict[str, list[dict]] = {}
     for claim in claims:
         clusters.setdefault(claim["cluster_id"], []).append(claim)
@@ -352,7 +359,7 @@ def _corrections(claims: list[dict]) -> list[dict]:
 
 
 def _read_gold(path) -> dict[str, dict]:
-    """read gold (internal)."""
+    """Load gold.jsonl keyed by claim_id, or an empty dict if the file is missing."""
     if not path.exists():
         return {}
     rows = {}
@@ -364,10 +371,10 @@ def _read_gold(path) -> dict[str, dict]:
 
 
 def _now() -> str:
-    """now (internal)."""
+    """Return the current UTC timestamp for report headers."""
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def mentions_party(party: str, expected: str) -> bool:
-    """Mentions party."""
+    """Return whether a found party name matches the expected checklist party."""
     return mentions(party, expected) or fold(expected) in fold(party)

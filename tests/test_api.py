@@ -152,3 +152,180 @@ def test_user_can_edit_profile_and_password_and_admin_can_add_an_admin():
     )
     assert new_login.status_code == 200
     assert new_login.json()["user"]["role"] == "admin"
+
+
+def test_viewer_cannot_add_a_brand():
+    """Only an admin can add a brand."""
+    engine()
+    client = TestClient(app)
+    viewer = token(client, "viewer@localhost")
+    denied = client.post(
+        "/api/v1/brands",
+        json={"legal_name": "Acme Sports, Inc.", "website": "https://www.acme-sports.example"},
+        headers={"Authorization": f"Bearer {viewer}"},
+    )
+    assert denied.status_code == 403
+
+
+def test_admin_add_brand_starts_a_backfill_for_that_brand(monkeypatch):
+    """Saving a brand starts sports-deals for that legal name only."""
+    engine()
+    started = {}
+
+    def fake_add(payload):
+        return {
+            "brand_id": "brand_acme",
+            "legal_name": payload["legal_name"],
+            "canonical_name": payload.get("canonical_name") or payload["legal_name"],
+            "website": payload["website"],
+            "tier": "tier_1",
+        }
+
+    def fake_start(kind, refresh, brands=None):
+        started["kind"] = kind
+        started["refresh"] = refresh
+        started["brands"] = brands
+        return {"status": "started", "kind": kind}
+
+    monkeypatch.setattr("sports_deals.api.add_brand", fake_add)
+    monkeypatch.setattr("sports_deals.api._start", fake_start)
+    monkeypatch.setattr("sports_deals.api.upsert_registry_brands", lambda: None)
+    client = TestClient(app)
+    admin = token(client, "admin@localhost")
+    created = client.post(
+        "/api/v1/brands",
+        json={
+            "legal_name": "Acme Sports, Inc.",
+            "canonical_name": "Acme",
+            "website": "https://www.acme-sports.example",
+        },
+        headers={"Authorization": f"Bearer {admin}"},
+    )
+    assert created.status_code == 200, created.text
+    body = created.json()
+    assert body["brand_id"] == "brand_acme"
+    assert body["run"]["status"] == "started"
+    assert started == {
+        "kind": "backfill",
+        "refresh": False,
+        "brands": ["Acme Sports, Inc."],
+    }
+
+
+def test_list_brands_does_not_upsert_the_registry(monkeypatch):
+    """Listing brands reads SQLite and does not rewrite registry rows."""
+    engine()
+    calls = {"count": 0}
+
+    def counting():
+        calls["count"] += 1
+
+    client = TestClient(app)
+    viewer = token(client, "viewer@localhost")
+    monkeypatch.setattr("sports_deals.api.upsert_registry_brands", counting)
+    listed = client.get("/api/v1/brands", headers={"Authorization": f"Bearer {viewer}"})
+    assert listed.status_code == 200, listed.text
+    assert calls["count"] == 0
+    names = {item["legal_name"] for item in listed.json()["items"]}
+    assert "Nike, Inc." in names
+
+
+def test_viewer_cannot_edit_a_brand():
+    """Only an admin can edit a brand."""
+    engine()
+    client = TestClient(app)
+    viewer = token(client, "viewer@localhost")
+    denied = client.patch(
+        "/api/v1/brands/brand_nike",
+        json={"legal_name": "Nike, Inc.", "website": "https://www.nike.com"},
+        headers={"Authorization": f"Bearer {viewer}"},
+    )
+    assert denied.status_code == 403
+    metadata = client.get(
+        "/api/v1/brands/brand_nike/metadata",
+        headers={"Authorization": f"Bearer {viewer}"},
+    )
+    assert metadata.status_code == 403
+
+
+def test_admin_edit_brand_starts_a_backfill_for_that_brand(monkeypatch):
+    """Saving an edit starts sports-deals for that legal name only."""
+    engine()
+    started = {}
+
+    def fake_update(brand_id, payload):
+        started["payload"] = payload
+        return {
+            "brand_id": brand_id,
+            "legal_name": payload.get("legal_name") or "Acme Sports, Inc.",
+            "canonical_name": payload.get("canonical_name") or "Acme",
+            "website": payload.get("website") or "https://www.acme-sports.example",
+            "tier": "tier_1",
+        }
+
+    def fake_start(kind, refresh, brands=None):
+        started["kind"] = kind
+        started["refresh"] = refresh
+        started["brands"] = brands
+        return {"status": "started", "kind": kind}
+
+    monkeypatch.setattr("sports_deals.api.update_brand", fake_update)
+    monkeypatch.setattr("sports_deals.api._start", fake_start)
+    monkeypatch.setattr("sports_deals.api.upsert_registry_brands", lambda: None)
+    monkeypatch.setattr("sports_deals.review._republish", lambda: None)
+    client = TestClient(app)
+    admin = token(client, "admin@localhost")
+    updated = client.patch(
+        "/api/v1/brands/brand_acme",
+        json={
+            "legal_name": "Acme Sports, Inc.",
+            "canonical_name": "Acme",
+            "website": "https://www.acme-sports.example",
+        },
+        headers={"Authorization": f"Bearer {admin}"},
+    )
+    assert updated.status_code == 200, updated.text
+    body = updated.json()
+    assert body["brand_id"] == "brand_acme"
+    assert body["run"]["status"] == "started"
+    assert started["kind"] == "backfill"
+    assert started["refresh"] is False
+    assert started["brands"] == ["Acme Sports, Inc."]
+    assert started["payload"]["legal_name"] == "Acme Sports, Inc."
+
+
+def test_admin_can_patch_a_brand_with_only_changed_fields(monkeypatch):
+    """PATCH accepts a partial body and leaves omitted identity fields unset."""
+    engine()
+    started = {}
+
+    def fake_update(brand_id, payload):
+        started["payload"] = payload
+        return {
+            "brand_id": brand_id,
+            "legal_name": "Acme Sports, Inc.",
+            "canonical_name": "Acme",
+            "website": "https://www.acme-sports.example",
+            "tier": "tier_1",
+        }
+
+    def fake_start(kind, refresh, brands=None):
+        started["kind"] = kind
+        started["refresh"] = refresh
+        started["brands"] = brands
+        return {"status": "started", "kind": kind}
+
+    monkeypatch.setattr("sports_deals.api.update_brand", fake_update)
+    monkeypatch.setattr("sports_deals.api._start", fake_start)
+    monkeypatch.setattr("sports_deals.api.upsert_registry_brands", lambda: None)
+    monkeypatch.setattr("sports_deals.review._republish", lambda: None)
+    client = TestClient(app)
+    admin = token(client, "admin@localhost")
+    updated = client.patch(
+        "/api/v1/brands/brand_acme",
+        json={"weak_aliases": ["Acme Co"]},
+        headers={"Authorization": f"Bearer {admin}"},
+    )
+    assert updated.status_code == 200, updated.text
+    assert started["payload"] == {"weak_aliases": ["Acme Co"]}
+    assert started["brands"] == ["Acme Sports, Inc."]

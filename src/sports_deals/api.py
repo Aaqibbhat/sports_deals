@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from sports_deals.auth import issue_token, login, read_token
+from sports_deals.brand_config import BrandCreateError, add_brand, load_brand_record, update_brand
 from sports_deals.cron import CronError
 from sports_deals.pipeline import (
     clear_cancel,
@@ -41,6 +42,7 @@ from sports_deals.store import (
     rows,
     schedules,
     sources,
+    upsert_registry_brands,
 )
 
 ROLES = ("admin", "viewer")
@@ -48,8 +50,9 @@ ROLES = ("admin", "viewer")
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Open the DB on startup, backfill columns, and end orphan runs on shutdown."""
+    """Open the DB on startup, load registry brands, and end orphan runs on shutdown."""
     engine()
+    upsert_registry_brands()
     yield
 
 
@@ -70,21 +73,29 @@ _ACTIVE: dict | None = None
 
 
 class LoginBody(BaseModel):
+    """Email and password for local login."""
+
     email: str
     password: str
 
 
 class ProfileBody(BaseModel):
+    """Updated display name and email for the signed-in account."""
+
     name: str
     email: str
 
 
 class PasswordBody(BaseModel):
+    """Current and replacement password for the signed-in account."""
+
     current_password: str
     new_password: str
 
 
 class NewUserBody(BaseModel):
+    """Admin payload that creates a local user."""
+
     name: str
     email: str
     password: str
@@ -92,10 +103,14 @@ class NewUserBody(BaseModel):
 
 
 class UserRoleBody(BaseModel):
+    """Role change for an existing user."""
+
     role: str
 
 
 class ReviewBody(BaseModel):
+    """Optional review fields, including quote edits that must pass gates again."""
+
     reason: str = ""
     version: int | None = None
     assignee: str | None = None
@@ -108,18 +123,74 @@ class ReviewBody(BaseModel):
 
 
 class ScheduleBody(BaseModel):
+    """Partial update for a refresh schedule."""
+
     paused: bool | None = None
     cadence: str | None = None
     cron: str | None = None
     timezone: str | None = None
 
 
+class ChecklistBody(BaseModel):
+    """Optional expected deal used for discovery anchors and coverage recall."""
+
+    party: str
+    deal_type: str = ""
+    note: str = ""
+
+
+class NewBrandBody(BaseModel):
+    """Admin payload that adds a registry brand and its discovery metadata."""
+
+    legal_name: str
+    canonical_name: str = ""
+    website: str
+    brand_id: str = ""
+    tier: str = "tier_1"
+    strong_aliases: list[str] = []
+    weak_aliases: list[str] = []
+    domains: list[str] = []
+    negative_names: list[str] = []
+    negative_domains: list[str] = []
+    subsidiary_names: list[str] = []
+    extra_terms: list[str] = []
+    seed_urls: list[str] = []
+    rss_queries: list[str] = []
+    tavily_queries: list[str] = []
+    checklist: list[ChecklistBody | str] = []
+
+
+class EditBrandBody(BaseModel):
+    """Partial admin payload that edits a registry brand. Omitted fields stay unchanged."""
+
+    legal_name: str | None = None
+    canonical_name: str | None = None
+    website: str | None = None
+    brand_id: str | None = None
+    tier: str | None = None
+    strong_aliases: list[str] | None = None
+    weak_aliases: list[str] | None = None
+    domains: list[str] | None = None
+    negative_names: list[str] | None = None
+    negative_domains: list[str] | None = None
+    subsidiary_names: list[str] | None = None
+    extra_terms: list[str] | None = None
+    seed_urls: list[str] | None = None
+    rss_queries: list[str] | None = None
+    tavily_queries: list[str] | None = None
+    checklist: list[ChecklistBody | str] | None = None
+
+
 class AliasBody(BaseModel):
+    """Alias to add to an entity, with an optional reason."""
+
     alias: str
     reason: str = ""
 
 
 class MergeBody(BaseModel):
+    """Proposal to merge this entity into another entity id."""
+
     into_entity_id: str
     reason: str = ""
 
@@ -432,6 +503,90 @@ def list_brands(authorization: str | None = Header(default=None), limit: int = 5
     """List brands with pagination."""
     current_user(authorization)
     return {"items": rows_from("brands", limit, offset)}
+
+
+@app.post("/api/v1/brands")
+def create_brand(body: NewBrandBody, authorization: str | None = Header(default=None)):
+    """Add a brand, persist its metadata, and start a backfill for that brand."""
+    user = current_user(authorization)
+    require(user, {"admin"})
+    try:
+        record = add_brand(body.model_dump())
+    except BrandCreateError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"error": {"code": "brand", "message": exc.message}},
+        ) from exc
+    upsert_registry_brands()
+    _audit(user["email"], "create_brand", record["brand_id"], "", json.dumps(record))
+    try:
+        run = _start("backfill", False, [record["legal_name"]])
+    except HTTPException as exc:
+        if exc.status_code != 409:
+            raise
+        return {
+            **record,
+            "run": {
+                "status": "busy",
+                "kind": "backfill",
+                "message": "Brand saved. A run is already going; rediscover this brand when it finishes.",
+            },
+        }
+    return {**record, "run": run}
+
+
+@app.get("/api/v1/brands/{brand_id}/metadata")
+def brand_metadata(brand_id: str, authorization: str | None = Header(default=None)):
+    """Return the editable identity, discovery, and keyword metadata for a brand."""
+    user = current_user(authorization)
+    require(user, {"admin"})
+    try:
+        return load_brand_record(brand_id)
+    except BrandCreateError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"error": {"code": "brand", "message": exc.message}},
+        ) from exc
+
+
+@app.patch("/api/v1/brands/{brand_id}")
+def edit_brand(
+    brand_id: str, body: EditBrandBody, authorization: str | None = Header(default=None)
+):
+    """Update a brand, republish exports, and start a backfill for that brand.
+
+    Omitted fields keep the values already stored for that brand.
+    """
+    user = current_user(authorization)
+    require(user, {"admin"})
+    try:
+        record = update_brand(brand_id, body.model_dump(exclude_unset=True))
+    except BrandCreateError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"error": {"code": "brand", "message": exc.message}},
+        ) from exc
+    upsert_registry_brands()
+    from sports_deals.review import _republish
+
+    _republish()
+    _audit(user["email"], "edit_brand", record["brand_id"], "", json.dumps(record))
+    try:
+        run = _start("backfill", False, [record["legal_name"]])
+    except HTTPException as exc:
+        if exc.status_code != 409:
+            raise
+        return {
+            **record,
+            "run": {
+                "status": "busy",
+                "kind": "backfill",
+                "message": (
+                    "Brand saved. A run is already going; rediscover this brand when it finishes."
+                ),
+            },
+        }
+    return {**record, "run": run}
 
 
 @app.get("/api/v1/brands/{brand_id}")
@@ -805,7 +960,7 @@ def by_brand(authorization: str | None = Header(default=None)):
 
 @app.get("/api/v1/runs")
 def list_runs(authorization: str | None = Header(default=None), limit: int = 20, offset: int = 0):
-    """List pipeline runs."""
+    """Return recent pipeline runs for a signed-in user."""
     current_user(authorization)
     return {"items": rows(pipeline_runs, "", {}, _limit(limit), offset)}
 

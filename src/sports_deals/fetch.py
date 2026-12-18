@@ -16,6 +16,8 @@ USER_AGENT = "sports-deals/0.1 (research; contact=sports-deals@localhost)"
 
 @dataclass
 class FetchResult:
+    """Outcome of one HTTP fetch and text extraction."""
+
     url: str
     final_url: str
     status_code: int
@@ -37,7 +39,7 @@ def fetch_url(
     previous: dict | None = None,
     timeout: float | None = None,
 ) -> FetchResult:
-    """Fetch url."""
+    """GET a URL, extract main text, and map HTTP or extract failures to fetch_status."""
     timeout = timeout or float(policy()["run"]["fetch_timeout_seconds"])
     headers = {"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"}
     if previous:
@@ -188,7 +190,7 @@ def maybe_render(result: FetchResult, rendered_so_far: int) -> FetchResult:
 
 
 def polite_wait(domain: str, last_hit: dict[str, float]) -> None:
-    """Polite wait."""
+    """Sleep so consecutive hits to the same registrable domain respect the policy delay."""
     delay = float(policy()["run"]["per_domain_delay_seconds"])
     previous = last_hit.get(domain, 0.0)
     remaining = delay - (time.monotonic() - previous)
@@ -206,7 +208,7 @@ def _blocked_body(lowered: str) -> bool:
 
 
 def _paywalled(lowered: str) -> bool:
-    """paywalled (internal)."""
+    """Return whether the HTML looks like a paywall or login wall."""
     markers = (
         "subscribe to read",
         "subscribers only",
@@ -217,7 +219,7 @@ def _paywalled(lowered: str) -> bool:
 
 
 def _title(html: str) -> str:
-    """title (internal)."""
+    """Extract the HTML title, or an empty string."""
     start = html.lower().find("<title>")
     end = html.lower().find("</title>")
     if start == -1 or end == -1:

@@ -10,7 +10,7 @@ from sports_deals.facts import (
     is_athlete_endorsement,
     map_deal_type,
 )
-from sports_deals.keywords import sentence_has_sponsorship_cue
+from sports_deals.keywords import hinted_deal_type, sentence_has_sponsorship_cue
 from sports_deals.registry import Registry, brand_mention, choose_entity, match_entities
 from sports_deals.textutil import sentences
 
@@ -42,7 +42,7 @@ def _proposal(sentence: str, url: str, legal_name: str, registry: Registry, ment
     entity = choose_entity(sentence, entities)
     ambiguous = len(entities) > 1 and entity is None
     entity_type = entity.entity_type if entity else ""
-    deal_type = infer_deal_type(sentence, entity_type)
+    deal_type = infer_deal_type(sentence, entity_type) or hinted_deal_type(sentence, entity_type)
     forced = ""
     if mention == "wrong_entity":
         forced = "wrong_entity"

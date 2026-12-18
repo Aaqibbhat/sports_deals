@@ -38,7 +38,7 @@ _MONTHS = {
 
 
 def claim_action(quote: str) -> str:
-    """Claim action."""
+    """Return announced, extended, ended, or unknown from lifecycle words in the quote."""
     text = fold(quote)
     if re.search(r"\b(terminat\w*|ended|will not renew|not be renewed|concluded)\b", text):
         return "ended"
@@ -103,7 +103,7 @@ def extract_dates(quote: str) -> tuple[str, str]:
 
 
 def _supported(value: str, folded_quote: str) -> str:
-    """supported (internal)."""
+    """Keep a date only when that exact string appears in the folded quote."""
     if not value:
         return ""
     if len(value) == 4:
@@ -146,7 +146,7 @@ def extract_fee(quote: str) -> str:
 
 
 def map_deal_type(value: str) -> str:
-    """Map deal type."""
+    """Map a free-text or taxonomy label onto an allowed deal type, or blank."""
     raw = fold(value).replace("_", " ")
     if raw in DEAL_TYPES:
         return raw
@@ -162,7 +162,7 @@ def map_deal_type(value: str) -> str:
 
 
 def infer_deal_type(quote: str, entity_type: str) -> str:
-    """Infer deal type."""
+    """Infer an allowed deal type from quote wording and the counterparty entity type."""
     text = fold(quote)
     if "naming right" in text:
         return "naming rights"
@@ -190,7 +190,7 @@ def infer_deal_type(quote: str, entity_type: str) -> str:
 
 
 def is_athlete_endorsement(quote: str, entity_type: str) -> bool:
-    """Is athlete endorsement."""
+    """Return whether the quote is an individual athlete endorsement, which is out of scope."""
     if entity_type in {"team", "league", "event", "venue", "competition", "federation"}:
         return False
     text = fold(quote)
@@ -202,7 +202,7 @@ def is_athlete_endorsement(quote: str, entity_type: str) -> bool:
 
 
 def fee_supported(fee: str, quote: str) -> bool:
-    """Fee supported."""
+    """Return whether the fee amount and currency are both present in the quote."""
     if not fee:
         return True
     folded_fee = fold(fee)

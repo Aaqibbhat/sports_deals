@@ -14,8 +14,10 @@ from sports_deals.store import audit_log, engine, one, review_cases, review_deci
 
 
 class ReviewError(Exception):
+    """Review action failed; carries an HTTP status and a public message."""
+
     def __init__(self, status_code: int, message: str):
-        """init   for ReviewError (internal)."""
+        """Store the HTTP status and message for the API error body."""
         super().__init__(message)
         self.status_code = status_code
         self.message = message
@@ -29,7 +31,7 @@ def act(
     edits: dict | None = None,
     version: int | None = None,
 ) -> dict:
-    """Act."""
+    """Apply a review action. Approve paths re-run gates and cannot force a verify."""
     case = one(
         "SELECT * FROM review_cases WHERE review_id = :review_id",
         {"review_id": review_id},
@@ -130,7 +132,7 @@ def act(
 
 
 def _claim(claim_id: str) -> dict | None:
-    """claim (internal)."""
+    """Load the latest claim payload from the ledger or SQLite."""
     for claim in latest_by_id(read_jsonl("claims.jsonl"), "claim_id"):
         if claim["claim_id"] == claim_id:
             return claim
@@ -144,7 +146,7 @@ def _claim(claim_id: str) -> dict | None:
 
 
 def _page_text(url: str) -> str:
-    """page text (internal)."""
+    """Reload snapshot text for a source URL so gates can run again."""
     source = one(
         "SELECT content_hash FROM sources WHERE canonical_url = :url OR url = :url ORDER BY last_fetched DESC LIMIT 1",
         {"url": url},
@@ -158,7 +160,7 @@ def _page_text(url: str) -> str:
 
 
 def _republish() -> None:
-    """republish (internal)."""
+    """Recluster claims and rewrite hand-in files, brand exports, and SQLite."""
     registry = load_registry()
     claims = latest_by_id(read_jsonl("claims.jsonl"), "claim_id")
     finalize(claims, registry)
@@ -183,7 +185,7 @@ def _republish() -> None:
 
 
 def _stamp() -> str:
-    """stamp (internal)."""
+    """Return the current UTC timestamp for review decisions."""
     from datetime import UTC, datetime
 
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
@@ -199,7 +201,7 @@ def _update_case(
     after: dict,
     reason: str,
 ) -> None:
-    """update case (internal)."""
+    """Persist a review decision and bump the case version."""
     from sqlalchemy import update
 
     decision_id = f"dec_{case['review_id']}_{case['version']}"

@@ -96,3 +96,6 @@ extra_terms = ["Sacramento Kings", "Kingpin Classic", "Golden 1 Center"]
 
 [brand.brand_snc]
 extra_terms = ["Colorado Rockies", "Reno Wheelmen"]
+
+[brand.brand_adidas]
+extra_terms = ["UEFA", "Real Madrid", "Ajax"]

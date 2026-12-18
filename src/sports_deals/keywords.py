@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from sports_deals.registry import Brand, Registry
-from sports_deals.settings import config_dir, prices
+from sports_deals.settings import config_dir, tavily_queries_per_brand
 from sports_deals.textutil import fold
 
 _GROUP_ORDER = (
@@ -37,6 +37,12 @@ def _raw_keywords() -> dict:
         return tomllib.load(handle)
 
 
+def reload_keywords() -> None:
+    """Drop cached taxonomy after ``config/keywords.toml`` is rewritten."""
+    _raw_keywords.cache_clear()
+    sponsorship_cue_pattern.cache_clear()
+
+
 def load_groups() -> dict[str, KeywordGroup]:
     """Return taxonomy groups keyed by TOML section id (for example ``equipment_apparel``)."""
     raw = _raw_keywords()
@@ -53,9 +59,7 @@ def load_groups() -> dict[str, KeywordGroup]:
 def _limits() -> dict:
     """Limits block from keywords.toml with defaults."""
     raw = _raw_keywords().get("limits") or {}
-    per_brand = int(
-        raw.get("max_generated_queries_per_brand") or prices()["budget"]["tavily_queries_per_brand"]
-    )
+    per_brand = int(raw.get("max_generated_queries_per_brand") or tavily_queries_per_brand())
     prefer = list(raw.get("prefer_groups") or _GROUP_ORDER)
     return {
         "max_generated_queries_per_brand": per_brand,
@@ -119,6 +123,35 @@ def matched_keyword_group(sentence: str) -> str | None:
     return None
 
 
+def hinted_deal_type(sentence: str, entity_type: str) -> str:
+    """Map a taxonomy group to a deal type when quote rules leave the type blank.
+
+    Lifecycle cues never assign a type. Ambiguous multi-hint groups need an entity type.
+    """
+    group_id = matched_keyword_group(sentence)
+    if not group_id:
+        return ""
+    hints = load_groups()[group_id].deal_type_hints
+    if not hints:
+        return ""
+    by_entity = {
+        "team": "team sponsorship",
+        "league": "league sponsorship",
+        "event": "event sponsorship",
+        "competition": "event sponsorship",
+        "venue": "venue sponsorship",
+        "federation": "league sponsorship",
+    }
+    mapped = by_entity.get(entity_type, "")
+    if mapped and mapped in hints:
+        return mapped
+    if entity_type == "venue" and "naming rights" in hints and "naming" in fold(sentence):
+        return "naming rights"
+    if len(hints) == 1:
+        return hints[0]
+    return ""
+
+
 def sentence_has_sponsorship_cue(sentence: str) -> bool:
     """Return whether the sentence matches the shared sponsorship cue regex."""
     return sponsorship_cue_pattern().search(sentence) is not None
@@ -133,6 +166,21 @@ def _checklist_parties(discovery_config: dict, brand_legal: str) -> list[str]:
     return parties
 
 
+def _search_anchors(brand: Brand, discovery_config: dict) -> list[str]:
+    """Checklist parties first, then brand extra_terms that are not already parties."""
+    anchors: list[str] = []
+    seen: set[str] = set()
+    parties = _checklist_parties(discovery_config, brand.legal_name)
+    extras = _brand_extra_terms(brand.brand_id)
+    for item in [*parties, *extras]:
+        key = fold(item)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        anchors.append(item)
+    return anchors
+
+
 def _generated_queries_for_brand(
     brand: Brand,
     discovery_config: dict,
@@ -144,9 +192,8 @@ def _generated_queries_for_brand(
         return []
     limits = _limits()
     groups = load_groups()
-    parties = _checklist_parties(discovery_config, brand.legal_name) or [""]
-    anchor = brand.canonical_name or brand.legal_name
-    extras = _brand_extra_terms(brand.brand_id)
+    anchors = _search_anchors(brand, discovery_config) or [""]
+    brand_anchor = brand.canonical_name or brand.legal_name
     out: list[dict] = []
     seen: set[str] = set()
 
@@ -155,7 +202,7 @@ def _generated_queries_for_brand(
         if len(out) >= slots:
             return
         text = " ".join(query.split())
-        if fold(anchor) not in fold(text) and fold(brand.legal_name) not in fold(text):
+        if fold(brand_anchor) not in fold(text) and fold(brand.legal_name) not in fold(text):
             return
         key = _normalize_query(brand.legal_name, text)
         if key in seen:
@@ -163,26 +210,37 @@ def _generated_queries_for_brand(
         seen.add(key)
         out.append({"brand": brand.legal_name, "query": text, "keyword_group": group_id})
 
-    for party in parties[:3]:
-        for group_id in limits["prefer_groups"]:
-            group = groups.get(group_id)
-            if group is None or not group.terms:
-                continue
-            for term in group.terms[: limits["max_terms_per_query_build"]]:
-                if party:
-                    add(f'"{anchor}" {party} {term}', group_id)
-                else:
-                    add(f"{anchor} {term}", group_id)
-                if len(out) >= slots:
-                    return out
-    for extra in extras:
-        for group_id in limits["prefer_groups"][:2]:
-            group = groups.get(group_id)
-            if group is None or not group.terms:
-                continue
-            add(f'"{anchor}" {extra} {group.terms[0]}', group_id)
+    def query_for(party: str, term: str) -> str:
+        """Brand plus optional party/extra plus one taxonomy term."""
+        if party:
+            return f'"{brand_anchor}" {party} {term}'
+        return f"{brand_anchor} {term}"
+
+    # Cover every checklist party / extra_term before repeating the first party.
+    first_group_id = next(
+        (
+            group_id
+            for group_id in limits["prefer_groups"]
+            if groups.get(group_id) and groups[group_id].terms
+        ),
+        "",
+    )
+    first_group = groups.get(first_group_id)
+    if first_group is not None:
+        for party in anchors:
+            add(query_for(party, first_group.terms[0]), first_group_id)
             if len(out) >= slots:
                 return out
+
+    for group_id in limits["prefer_groups"]:
+        group = groups.get(group_id)
+        if group is None or not group.terms:
+            continue
+        for term in group.terms[: limits["max_terms_per_query_build"]]:
+            for party in anchors:
+                add(query_for(party, term), group_id)
+                if len(out) >= slots:
+                    return out
     return out
 
 
@@ -208,16 +266,11 @@ def merge_search_templates(
         seen.add(key)
         merged.append(dict(row))
 
-    manual_count: dict[str, int] = {}
     for row in manual:
         append(row)
-        brand = row.get("brand") or ""
-        manual_count[brand] = manual_count.get(brand, 0) + 1
 
     for brand in registry.brands:
-        used = manual_count.get(brand.legal_name, 0)
-        cap = limits["max_generated_queries_per_brand"]
-        slots = max(0, cap - used)
+        slots = limits["max_generated_queries_per_brand"]
         for row in _generated_queries_for_brand(brand, discovery_config, slots=slots):
             append(row)
     return merged

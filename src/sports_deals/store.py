@@ -340,7 +340,7 @@ def _column_names(conn, table: str) -> set[str]:
 
 
 def engine() -> Engine:
-    """Return the shared SQLAlchemy engine."""
+    """Return the shared SQLAlchemy engine and load registry brands on first open."""
     global _ENGINE
     if _ENGINE is None:
         url = database_url()
@@ -351,6 +351,7 @@ def engine() -> Engine:
         _ensure_deals_columns(_ENGINE)
         _ensure_claims_columns(_ENGINE)
         _seed(_ENGINE)
+        upsert_registry_brands()
     return _ENGINE
 
 
@@ -384,6 +385,7 @@ def clear_pipeline_data() -> None:
     with db.begin() as conn:
         for table in _PIPELINE_TABLES:
             conn.execute(text(f"DELETE FROM {table}"))
+    upsert_registry_brands()
 
 
 def reset_admin_login() -> str:
@@ -514,6 +516,30 @@ def _seed(db: Engine) -> None:
                 """
             )
         )
+
+
+def upsert_registry_brands(registry=None) -> None:
+    """Write every registry brand into SQLite so the console can list it immediately."""
+    from sports_deals.registry import load_registry
+
+    registry = registry or load_registry()
+    db = engine()
+    with db.begin() as conn:
+        for brand in registry.brands:
+            conn.execute(
+                text("DELETE FROM brands WHERE brand_id = :brand_id"),
+                {"brand_id": brand.brand_id},
+            )
+            conn.execute(
+                brands.insert().values(
+                    brand_id=brand.brand_id,
+                    legal_name=brand.legal_name,
+                    canonical_name=brand.canonical_name,
+                    website=brand.website,
+                    status="active",
+                    tier=brand.tier,
+                )
+            )
 
 
 def sync_run(claim_rows: list[dict], source_rows: list[dict], run: dict, registry) -> None:

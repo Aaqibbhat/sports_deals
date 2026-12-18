@@ -1,5 +1,5 @@
 [run]
-max_pages = 36
+# Fetch page cap is SPORTS_DEALS_MAX_PAGES. Unset or 0 means no limit.
 lookback_days = 7
 refresh_lookback_days = 1
 crawl4ai_max_pages = 5

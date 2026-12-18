@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 class CronError(ValueError):
-    pass
+    """Invalid cron expression or timezone."""
 
 
 def validate_timezone(name: str) -> str:

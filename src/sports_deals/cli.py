@@ -33,6 +33,12 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="Do not show the fetch progress bar on stderr.",
     )
+    parser.add_argument(
+        "--brand",
+        action="append",
+        dest="brands",
+        help="Limit the run to this legal name. Repeat for more than one brand.",
+    )
     args = parser.parse_args(argv)
     if args.command == "reset-admin":
         from sports_deals.store import reset_admin_login
@@ -67,7 +73,18 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "scheduler":
         _scheduler(once=args.once)
         return
-    summary = run_pipeline(refresh=args.refresh, show_progress=not args.quiet)
+    if args.brands:
+        from sports_deals.registry import load_registry
+
+        known = {brand.legal_name for brand in load_registry().brands}
+        unknown = [name for name in args.brands if name not in known]
+        if unknown:
+            parser.error("Unknown brand: " + ", ".join(unknown))
+    summary = run_pipeline(
+        refresh=args.refresh,
+        brands=args.brands,
+        show_progress=not args.quiet,
+    )
     print(
         f"{summary['status']}: {summary['verified']} verified of {summary['claims']} claims. "
         f"Estimated USD {summary['cost']['estimated_usd']}."

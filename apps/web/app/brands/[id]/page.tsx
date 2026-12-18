@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { api, downloadJson } from "@/lib/api";
+import { api, currentUser, downloadJson } from "@/lib/api";
 import { ConfidenceReason } from "@/components/ConfidenceNote";
 import { SourceLink } from "@/components/SourceLink";
 
@@ -65,8 +66,10 @@ export default function BrandDetailPage() {
   const params = useParams<{ id: string }>();
   const [doc, setDoc] = useState<ExportDoc | null>(null);
   const [error, setError] = useState("");
+  const [admin, setAdmin] = useState(false);
 
   useEffect(() => {
+    setAdmin(currentUser()?.role === "admin");
     api<ExportDoc>(`/api/v1/brands/${params.id}/export`)
       .then(setDoc)
       .catch((exc: Error) => setError(exc.message));
@@ -92,17 +95,27 @@ export default function BrandDetailPage() {
             Export written {doc.generated_at}
           </p>
         </div>
-        <button
-          className="border rounded px-3 py-2 text-sm"
-          onClick={() =>
-            downloadJson(
-              `/api/v1/brands/${params.id}/export`,
-              `${params.id}.json`,
-            ).catch((exc: Error) => setError(exc.message))
-          }
-        >
-          Download JSON
-        </button>
+        <div className="flex gap-2">
+          {admin && (
+            <Link
+              className="border rounded px-3 py-2 text-sm"
+              href={`/settings?edit=${params.id}`}
+            >
+              Edit brand
+            </Link>
+          )}
+          <button
+            className="border rounded px-3 py-2 text-sm"
+            onClick={() =>
+              downloadJson(
+                `/api/v1/brands/${params.id}/export`,
+                `${params.id}.json`,
+              ).catch((exc: Error) => setError(exc.message))
+            }
+          >
+            Download JSON
+          </button>
+        </div>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {summary.map(([label, value]) => (

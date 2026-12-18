@@ -37,6 +37,13 @@ def read_jsonl(name: str) -> list[dict]:
     return rows
 
 
+def write_jsonl(name: str, rows: list[dict]) -> None:
+    """Replace a named ledger file with the given rows."""
+    path = ledger_dir() / name
+    text = "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in rows)
+    path.write_text(text, encoding="utf-8")
+
+
 def latest_by_id(rows: list[dict], key: str) -> list[dict]:
     """Keep the last row per key value."""
     ordered: dict[str, dict] = {}

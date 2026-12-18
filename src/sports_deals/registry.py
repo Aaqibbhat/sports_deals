@@ -12,6 +12,8 @@ from sports_deals.textutil import fold, mentions, registrable_domain
 
 @dataclass
 class Brand:
+    """One in-scope company, with aliases, domains, and negative identity rules."""
+
     brand_id: str
     legal_name: str
     canonical_name: str
@@ -26,12 +28,14 @@ class Brand:
 
     @property
     def aliases(self) -> list[str]:
-        """aliases for Brand."""
+        """Strong aliases followed by weak aliases, without duplicates."""
         return list(dict.fromkeys([*self.strong_aliases, *self.weak_aliases]))
 
 
 @dataclass
 class Entity:
+    """A counterparty such as a team, league, event, or venue."""
+
     entity_id: str
     canonical_name: str
     entity_type: str
@@ -43,18 +47,20 @@ class Entity:
 
 @dataclass
 class Registry:
+    """Loaded brands and counterparties used for identity and matching."""
+
     brands: list[Brand]
     entities: list[Entity]
 
     def brand_by_legal(self, legal_name: str) -> Brand | None:
-        """brand by legal for Registry."""
+        """Return the brand with this legal name, or None."""
         for brand in self.brands:
             if brand.legal_name == legal_name:
                 return brand
         return None
 
     def brand_by_id(self, brand_id: str) -> Brand | None:
-        """brand by id for Registry."""
+        """Return the brand with this brand_id, or None."""
         for brand in self.brands:
             if brand.brand_id == brand_id:
                 return brand
@@ -62,7 +68,7 @@ class Registry:
 
 
 def load_registry(path=None) -> Registry:
-    """Load registry."""
+    """Load brands and entities from config/registry.json."""
     raw = json.loads((path or (config_dir() / "registry.json")).read_text())
     brands = [
         Brand(
@@ -135,7 +141,7 @@ def identity_hold(brand: Brand, quote: str, page_domain: str) -> str | None:
 
 
 def conflicting_domain(brand: Brand, page_domain: str, brands: list[Brand]) -> bool:
-    """Conflicting domain."""
+    """Return whether the page domain belongs to a different in-scope brand."""
     domain = (page_domain or "").lower()
     if not domain:
         return False
@@ -200,10 +206,10 @@ def match_entities(quote: str, registry: Registry) -> list[Entity]:
 
 
 def _any(text: str, aliases: list[str]) -> bool:
-    """any (internal)."""
+    """Return whether any alias is mentioned in the text."""
     return any(mentions(text, alias) for alias in aliases)
 
 
 def page_domain(url: str) -> str:
-    """Page domain."""
+    """Return the registrable domain of a URL."""
     return registrable_domain(url)

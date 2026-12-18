@@ -72,7 +72,7 @@ def canonicalize_url(url: str) -> str:
 
 
 def digest(*parts: str) -> str:
-    """Digest."""
+    """Short SHA-256 digest used for claim, cluster, and source ids."""
     payload = "|".join(parts).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()[:16]
 

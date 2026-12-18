@@ -1,5 +1,6 @@
 from sports_deals.discover import load_discovery
 from sports_deals.keywords import (
+    hinted_deal_type,
     load_groups,
     matched_keyword_group,
     merge_search_templates,
@@ -56,3 +57,25 @@ def test_generated_queries_include_brand_anchor():
         brand = registry.brand_by_legal(row["brand"])
         assert brand is not None
         assert fold(brand.canonical_name) in text or fold(brand.legal_name) in text
+
+
+def test_generated_queries_cover_checklist_parties_and_brand_extras():
+    registry = load_registry()
+    config = load_discovery()
+    merged = merge_search_templates([], registry, config)
+    by_brand = {}
+    for row in merged:
+        by_brand.setdefault(row["brand"], []).append(fold(row["query"]))
+    nike = " ".join(by_brand["Nike, Inc."])
+    raleys = " ".join(by_brand["Raley's"])
+    snc = " ".join(by_brand["Sierra Nevada Corporation"])
+    assert "nfl" in nike
+    assert "kingpin classic" in raleys
+    assert "reno wheelmen" in snc
+
+
+def test_hinted_deal_type_uses_entity_when_group_has_several_hints():
+    assert (
+        hinted_deal_type("Nike is the official partner of the club.", "team") == "team sponsorship"
+    )
+    assert hinted_deal_type("The parties renewed the agreement.", "team") == ""

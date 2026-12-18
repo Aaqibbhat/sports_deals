@@ -1,7 +1,7 @@
 from sports_deals.cluster import finalize
 from sports_deals.facts import claim_action, extract_dates, extract_fee
 from sports_deals.pipeline import ingest_text
-from sports_deals.publish import public_row
+from sports_deals.publish import _unique_deals, public_row
 from sports_deals.registry import Entity, load_registry
 
 
@@ -195,3 +195,24 @@ def test_changed_sentence_is_a_new_claim():
         "Nike announced a uniform partnership with the NFL through 2038.",
     )[0]["claim_id"]
     assert first != second
+
+
+def test_brand_export_keeps_one_deal_per_party_and_type():
+    """Duplicate clusters collapse to the verified, higher-confidence deal."""
+    held = {
+        "deal_id": "clu_held",
+        "counterparty": {"canonical_name": "National Football League"},
+        "deal_category": "league sponsorship",
+        "verification_status": "held",
+        "confidence": "low",
+    }
+    verified = {
+        "deal_id": "clu_verified",
+        "counterparty": {"canonical_name": "National Football League"},
+        "deal_category": "league sponsorship",
+        "verification_status": "verified",
+        "confidence": "high",
+    }
+    out = _unique_deals([held, verified])
+    assert len(out) == 1
+    assert out[0]["deal_id"] == "clu_verified"

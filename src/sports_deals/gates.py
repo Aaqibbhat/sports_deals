@@ -11,6 +11,7 @@ from sports_deals.facts import (
     is_athlete_endorsement,
     map_deal_type,
 )
+from sports_deals.keywords import hinted_deal_type
 from sports_deals.registry import (
     Registry,
     choose_entity,
@@ -42,7 +43,7 @@ def make_claim_id(brand: str, source_url: str, quoted_line: str) -> str:
 
 
 def source_kind(url: str, brand_domains: list[str], counterparty_domains: list[str]) -> str:
-    """Source kind."""
+    """Classify a source as official, news, or weak from registry and policy domains."""
     domain = page_domain(url)
     weak = set(policy()["source"]["weak_domains"])
     if domain in weak or any(domain.endswith("." + item) for item in weak):
@@ -103,11 +104,7 @@ def apply_gates(proposal: dict, page_text: str, registry: Registry) -> dict:
         return _hold(claim, "missing_quote")
     if fold(quote) not in fold(page_text or ""):
         return _hold(claim, "quote_not_on_page")
-    if brand is None or brand.legal_name not in {
-        "Nike, Inc.",
-        "Raley's",
-        "Sierra Nevada Corporation",
-    }:
+    if brand is None:
         return _hold(claim, "wrong_entity")
 
     domain = page_domain(url)
@@ -134,7 +131,11 @@ def apply_gates(proposal: dict, page_text: str, registry: Registry) -> dict:
     mapped = map_deal_type(claim["deal_type"])
     if claim["deal_type"] and not mapped:
         return _hold(claim, "out_of_scope")
-    claim["deal_type"] = mapped or infer_deal_type(quote, claim["entity_type"])
+    claim["deal_type"] = (
+        mapped
+        or infer_deal_type(quote, claim["entity_type"])
+        or hinted_deal_type(quote, claim["entity_type"])
+    )
 
     kind = source_kind(url, brand.domains, _counterparty_domains(claim, registry))
     claim["source_kind"] = kind
@@ -154,7 +155,7 @@ def apply_gates(proposal: dict, page_text: str, registry: Registry) -> dict:
 
 
 def _counterparty_domains(claim: dict, registry: Registry) -> list[str]:
-    """counterparty domains (internal)."""
+    """Return registry domains for the claim counterparty, if known."""
     for entity in registry.entities:
         if entity.entity_id == claim.get("entity_id"):
             return entity.domains
@@ -162,7 +163,7 @@ def _counterparty_domains(claim: dict, registry: Registry) -> list[str]:
 
 
 def _party_in_quote(claim: dict, quote: str, registry: Registry) -> bool:
-    """party in quote (internal)."""
+    """Return whether the counterparty name or a registry alias appears in the quote."""
     if mentions(quote, claim["other_party"]):
         return True
     for entity in registry.entities:
@@ -175,7 +176,7 @@ def _party_in_quote(claim: dict, quote: str, registry: Registry) -> bool:
 
 
 def _apply_entity(claim: dict, entity) -> None:
-    """apply entity (internal)."""
+    """Copy the chosen registry entity onto the claim."""
     claim["other_party"] = entity.canonical_name
     claim["entity_id"] = entity.entity_id
     claim["entity_type"] = entity.entity_type
@@ -183,7 +184,7 @@ def _apply_entity(claim: dict, entity) -> None:
 
 
 def _finish_party(claim: dict, quote: str, registry: Registry, held: dict) -> dict:
-    """finish party (internal)."""
+    """Attach a unique entity to a wrong-entity hold when the quote names one party."""
     entities = match_entities(quote, registry)
     if len(entities) == 1:
         _apply_entity(held, entities[0])
@@ -191,7 +192,7 @@ def _finish_party(claim: dict, quote: str, registry: Registry, held: dict) -> di
 
 
 def _hold(claim: dict, reason: str) -> dict:
-    """hold (internal)."""
+    """Mark the claim held with a reason and keep confidence at low."""
     claim["status"] = "held"
     claim["held_reason"] = reason
     claim["confidence"] = "low"
@@ -205,5 +206,5 @@ def _hold(claim: dict, reason: str) -> dict:
 
 
 def _claim_id(claim: dict) -> str:
-    """claim id (internal)."""
+    """Stable id from folded brand, canonical URL, and folded quote."""
     return "clm_" + digest(fold(claim["brand"]), claim["source_url"], fold(claim["quoted_line"]))

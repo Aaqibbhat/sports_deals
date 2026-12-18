@@ -24,9 +24,9 @@ from sports_deals.ledger import (
     save_watermarks,
 )
 from sports_deals.publish import write_brand_exports, write_handin
-from sports_deals.registry import load_registry
+from sports_deals.registry import Registry, load_registry
 from sports_deals.reports import write_reports
-from sports_deals.settings import policy, prices, snapshot_dir
+from sports_deals.settings import max_pages, prices, snapshot_dir
 from sports_deals.textutil import canonicalize_url, digest, fold, registrable_domain
 
 _CANCEL = False
@@ -39,18 +39,18 @@ def try_begin_run() -> bool:
 
 
 def end_run() -> None:
-    """End run."""
+    """Release the pipeline lock after a run finishes or fails."""
     _RUN_LOCK.release()
 
 
 def request_cancel() -> None:
-    """Request cancel."""
+    """Ask the in-flight pipeline to stop at the next candidate."""
     global _CANCEL
     _CANCEL = True
 
 
 def clear_cancel() -> None:
-    """Clear cancel."""
+    """Reset the cancel flag at the start of a new run."""
     global _CANCEL
     _CANCEL = False
 
@@ -111,18 +111,24 @@ def run_pipeline(
         candidates, discovery = discover(
             refresh=refresh,
             known_urls=[
-                {"brand": row.get("brand") or "Nike, Inc.", "url": row["url"]} for row in known
+                {
+                    "brand": row.get("brand") or _brand_for_url(row.get("url") or "", registry),
+                    "url": row["url"],
+                }
+                for row in known
             ],
             client=client,
             registry=registry,
+            brands=list(selected) if brands else None,
         )
         candidates = [item for item in candidates if item.brand in selected]
-        cap = int(policy()["run"]["max_pages"])
+        cap = max_pages()
         fetched_pages = 0
         if progress:
             kind = "refresh" if refresh else "backfill"
+            cap_label = "no page cap" if cap is None else f"page cap {cap}"
             print(
-                f"Pipeline ({kind}): {len(candidates)} URL(s) queued (page cap {cap}).",
+                f"Pipeline ({kind}): {len(candidates)} URL(s) queued ({cap_label}).",
                 file=sys.stderr,
             )
         url_iter: object = candidates
@@ -141,9 +147,10 @@ def run_pipeline(
         for candidate in url_iter:
             if _CANCEL:
                 break
-            if fetched_pages >= cap and candidate.lane not in {"seed", "edgar"}:
-                discovery.notes.append(f"Stopped at the page cap ({cap}).")
-                break
+            if cap is not None and fetched_pages >= cap and candidate.lane not in {"seed", "edgar"}:
+                if f"Stopped at the page cap ({cap})." not in discovery.notes:
+                    discovery.notes.append(f"Stopped at the page cap ({cap}).")
+                continue
             if fail_brand and candidate.brand == fail_brand:
                 errors[candidate.brand] = "forced failure before watermark advance"
                 continue
@@ -276,7 +283,7 @@ def _handle_candidate(
     rendered: int,
     existing_ids: set[str],
 ):
-    """handle candidate (internal)."""
+    """Fetch one candidate, extract proposals, and return gated claims plus a source row."""
     url = candidate.url
     if not _robots_allowed(url, client, robots_cache):
         source = _source(candidate, url, "robots_disallowed", "", "", "", 0)
@@ -386,7 +393,7 @@ def _handle_candidate(
 
 
 def _robots_allowed(url: str, client: httpx.Client, cache: dict) -> bool:
-    """robots allowed (internal)."""
+    """Return whether robots.txt allows this user agent to fetch the URL."""
     parsed = urlparse(url)
     origin = f"{parsed.scheme}://{parsed.netloc}"
     if origin not in cache:
@@ -413,7 +420,7 @@ def _robots_allowed(url: str, client: httpx.Client, cache: dict) -> bool:
 
 
 def _unreadable(brand: str, url: str, status: str) -> dict:
-    """unreadable (internal)."""
+    """Build a held claim for a page that could not be read or was robots-blocked."""
     canonical = canonicalize_url(url)
     return {
         "claim_id": "clm_" + digest(fold(brand), canonical, status),
@@ -452,7 +459,7 @@ def _source(
     last_modified: str,
     http_status: int,
 ) -> dict:
-    """source (internal)."""
+    """Build one sources.jsonl row for a fetched or skipped candidate."""
     canonical = canonicalize_url(url)
     return {
         "source_id": "src_" + digest(canonical),
@@ -473,7 +480,7 @@ def _source(
 
 
 def _save_snapshot(content_hash: str, text: str) -> None:
-    """save snapshot (internal)."""
+    """Persist page text under data/snapshots for later review re-gating."""
     if not content_hash:
         return
     path = snapshot_dir() / f"{content_hash}.txt"
@@ -482,7 +489,7 @@ def _save_snapshot(content_hash: str, text: str) -> None:
 
 
 def _cost(discovery: DiscoveryLog, meter: dict, pages: dict) -> tuple[dict, dict, dict]:
-    """cost (internal)."""
+    """Estimate USD from Tavily searches, token meters, and config/prices.toml."""
     rate = prices()
     basic = discovery.tavily_run
     advanced = sum(bucket.get("tavily_advanced", 0) for bucket in discovery.by_brand.values())
@@ -549,6 +556,17 @@ def _cost(discovery: DiscoveryLog, meter: dict, pages: dict) -> tuple[dict, dict
     return totals, by_brand, by_step
 
 
+def _brand_for_url(url: str, registry: Registry) -> str:
+    """Infer a registry brand from a source URL when the ledger row has no brand."""
+    domain = registrable_domain(url)
+    if not domain:
+        return ""
+    for brand in registry.brands:
+        if domain in brand.domains:
+            return brand.legal_name
+    return ""
+
+
 def _now() -> str:
-    """now (internal)."""
+    """Return the current UTC timestamp used on claims, sources, and runs."""
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")

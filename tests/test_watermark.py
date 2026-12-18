@@ -6,7 +6,7 @@ from sports_deals.pipeline import run_pipeline
 def test_failed_brand_does_not_advance_its_watermark(monkeypatch):
     """Test failed brand does not advance its watermark."""
 
-    def fake_discover(refresh, known_urls, client, registry=None):
+    def fake_discover(refresh, known_urls, client, registry=None, brands=None):
         return [Candidate("Nike, Inc.", "https://example.com/nike", "seed")], DiscoveryLog()
 
     monkeypatch.setattr("sports_deals.pipeline.discover", fake_discover)
